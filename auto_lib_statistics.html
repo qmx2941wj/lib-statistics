@@ -37,7 +37,34 @@
   .ctrl-row-1line>label,.ctrl-row-1line>button,.ctrl-row-1line>select{white-space:nowrap;flex:0 0 auto;}
   .unsaved-banner{margin-top:10px;padding:9px 12px;border:1px solid #f6c9a8;background:#fff5ec;color:#9a3412;border-radius:8px;font-size:12.5px;font-weight:600;}
   .alert-box{background:var(--warn-bg);border:1px solid #f5d0a9;border-radius:10px;padding:12px 15px;color:#92400e;font-size:12.5px;line-height:1.6;}
-  .alert-box .alert-item + .alert-item{margin-top:6px;padding-top:6px;border-top:1px dashed #ecc395;}
+  .alert-box .alert-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .alert-box .alert-item + .alert-item{margin-top:7px;padding-top:7px;border-top:1px dashed #ecc395;}
+  .alert-actions{display:inline-flex;gap:6px;flex-wrap:wrap;flex:0 0 auto;}
+  .alert-action-btn{font-size:11.5px;padding:3px 9px;border:1px solid #d97706;border-radius:6px;background:#fff;color:#92400e;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;}
+  .alert-action-btn:hover{background:#fef3c7;}
+  .empty-guide{background:#f0f6ff;border:1px solid #c8dcff;border-radius:10px;padding:14px 16px;color:#1e3a8a;font-size:12.5px;line-height:1.6;}
+  .empty-guide-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .empty-guide-steps{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#1e40af;}
+  .empty-guide-steps span{background:#fff;border:1px solid #dbeafe;border-radius:8px;padding:5px 10px;}
+  .upload-slot.slot-pulse{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.18);}
+  .status-click{cursor:pointer;transition:background-color .12s;}
+  .status-click:hover{background:#f0f6ff !important;}
+  .demo-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:12.5px;font-weight:600;}
+  .demo-banner[hidden]{display:none;}
+  .slot-clear-btn{margin-left:auto;font-size:11.5px;padding:4px 9px;border:1px solid #f2c6c6;border-radius:7px;background:#fff;color:#b91c1c;font-weight:600;cursor:pointer;font-family:inherit;}
+  .slot-clear-btn:hover{background:#fdecec;}
+  .slot-clear-btn[hidden]{display:none;}
+  .opt-check{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--sub);cursor:pointer;user-select:none;}
+  .opt-check input{margin:0;cursor:pointer;}
+  .print-preview-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:18px;}
+  .print-preview-wrap > #printArea{margin-bottom:0;}
+  @media screen and (max-width:760px){
+    .print-preview-wrap > #printArea{min-width:740px;}
+  }
+  @media (max-width:720px){
+    .ctrl-row-1line{flex-wrap:wrap;overflow-x:visible;}
+    #reportBtn{margin-left:0 !important;}
+  }
   .ctrl-row label{font-size:13px;color:var(--sub);}
   select,input[type=number],input[type=text]{font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:inherit;}
   textarea{font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;width:100%;resize:vertical;}
@@ -235,6 +262,8 @@
   @page{ size: A4 landscape; margin: 8mm 10mm; }
   @media print{
     .no-print{ display:none !important; }
+    .print-preview-wrap{ overflow:visible; margin:0; }
+    .print-preview-wrap > #printArea{ min-width:0; }
     body{ background:#fff; }
     *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; color-adjust:exact; }
     .wrap{ max-width:none; padding:0; }
@@ -289,6 +318,11 @@
     </div>
   </details>
 
+  <div class="demo-banner no-print" id="demoBanner" hidden>
+    <span>🧪 현재 <b>예시(가상) 데이터</b>가 포함되어 있습니다. 실제 학교 통계를 만들기 전에 예시 데이터를 지워주세요.</span>
+    <button type="button" class="ghost-btn danger" id="clearSampleBtn">예시만 지우기</button>
+  </div>
+
   <!-- ===================== STEP 1: 데이터 입력 ===================== -->
   <div class="panel no-print" id="step1Panel">
     <h2 class="step-title"><span class="step-num">1</span> 데이터 입력</h2>
@@ -332,6 +366,7 @@
           <div class="file-row">
             <label class="file-pick-btn" for="file-mono">파일 선택 (.xlsx)</label>
             <span class="file-drop-hint">또는 여기에 드롭</span>
+            <button type="button" class="slot-clear-btn" data-clear-slot="mono" hidden>지우기</button>
             <input type="file" id="file-mono" accept=".xlsx,.xls" class="sr-only">
           </div>
           <div class="parse-msg" id="msg-mono"></div>
@@ -350,8 +385,10 @@
           <div class="file-row">
             <label class="file-pick-btn" for="file-nonbook">파일 선택 (.xlsx)</label>
             <span class="file-drop-hint">또는 여기에 드롭</span>
+            <button type="button" class="slot-clear-btn" data-clear-slot="nonbook" hidden>지우기</button>
             <input type="file" id="file-nonbook" accept=".xlsx,.xls" class="sr-only">
           </div>
+          <label class="opt-check"><input type="checkbox" id="opt-noNonbook"> 비도서 없음 (0권으로 처리)</label>
           <div class="parse-msg" id="msg-nonbook"></div>
         </div>
 
@@ -367,6 +404,7 @@
           <div class="file-row">
             <label class="file-pick-btn" for="file-loanUser">파일 선택 (.xlsx)</label>
             <span class="file-drop-hint">또는 여기에 드롭</span>
+            <button type="button" class="slot-clear-btn" data-clear-slot="loanUser" hidden>지우기</button>
             <input type="file" id="file-loanUser" accept=".xlsx,.xls" class="sr-only">
           </div>
           <div class="parse-msg" id="msg-loanUser"></div>
@@ -381,6 +419,7 @@
           <div class="file-row">
             <label class="file-pick-btn" for="file-loanSubj">파일 선택 (.xlsx)</label>
             <span class="file-drop-hint">또는 여기에 드롭</span>
+            <button type="button" class="slot-clear-btn" data-clear-slot="loanSubj" hidden>지우기</button>
             <input type="file" id="file-loanSubj" accept=".xlsx,.xls" class="sr-only">
           </div>
           <div class="parse-msg" id="msg-loanSubj"></div>
@@ -394,8 +433,9 @@
         <div class="ctrl-row">
           <label for="manualMonth">입력할 월</label>
           <select id="manualMonth"></select>
-          <span class="saved-flag" id="manualSavedFlag" hidden>✓ 저장됨</span>
-          <span class="dirty-flag" id="manualDirtyFlag" hidden>● 저장 안 됨 — "이 달 저장"을 눌러 반영하세요</span>
+          <button type="button" class="link-btn" id="syncBaseMonthBtn" hidden></button>
+          <span class="saved-flag" id="manualSavedFlag" hidden>✓ 자동 저장됨</span>
+          <span class="dirty-flag" id="manualDirtyFlag" hidden>● 저장 중...</span>
         </div>
         <button type="button" class="save-btn" id="manualSaveBtnTop">이 달 저장</button>
       </div>
@@ -438,9 +478,10 @@
           <div class="field-row"><label for="m-remark">비고(장서현황)</label><input type="text" id="m-remark" placeholder="선택 입력"></div>
         </div>
       </div>
-      <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <button class="save-btn" id="manualSaveBtn">이 달 저장</button>
-        <span class="note" style="margin:0;">배율 칸은 환경설정에서 <b>월별 직접입력</b>을 선택했을 때만 활성화됩니다.</span>
+        <button type="button" class="ghost-btn danger" id="manualDeleteBtn" hidden>이 달 삭제</button>
+        <span class="note" style="margin:0;">입력하면 자동으로 반영·저장됩니다. 배율 칸은 환경설정에서 <b>월별 직접입력</b>을 선택했을 때만 활성화됩니다.</span>
       </div>
     </div>
 
@@ -477,7 +518,8 @@
       <p class="note" style="margin-bottom:0;">
         <span class="status-pill on"><span class="dot on"></span>입력</span> 해당 월 자료 있음 &nbsp;·&nbsp;
         <span class="status-pill carry"><span class="dot carry"></span>이월</span> 변동 없는 달로 직전 최신 소장수 자동 이어쓰기(정상) &nbsp;·&nbsp;
-        <span class="status-pill off">—</span> 자료 없음(누계 제외)
+        <span class="status-pill off">—</span> 자료 없음(누계 제외) &nbsp;·&nbsp;
+        <b>각 칸을 클릭하면 해당 입력 화면으로 바로 이동합니다.</b>
       </p>
     </div>
   </div>
@@ -512,6 +554,7 @@
   <div class="no-print" id="missingBanner" style="margin-bottom:18px;" hidden></div>
 
   <!-- ===================== 출력(통계대장 서식) ===================== -->
+  <div class="print-preview-wrap">
   <div class="panel" id="printArea">
     <p class="doc-title">학교도서관 통계대장</p>
     <div class="gap-row"></div>
@@ -572,6 +615,7 @@
       </div>
     </section>
   </div>
+  </div>
 
   <!-- ===================== 참고: 장서 구성비 비교(화면 전용, 통계대장 서식에는 포함 안 됨) ===================== -->
   <div class="panel no-print" id="ratioComparePanel">
@@ -610,7 +654,7 @@ const SOURCE = {};
    fixed   = 전 기간 같은 값(기본 배율)
    none    = 배율 미적용(관내 추정 안 함 → 0으로 계산되어 출력에 "-")
    monthly = 달마다 따로 입력(월별 수기입력의 값, 비면 기본 배율)                         */
-const DEFAULT_SETTINGS = { ratioMode:'fixed', ratioFixed:1.5, subjRatioMode:'fixed', subjRatioFixed:1.2 };
+const DEFAULT_SETTINGS = { ratioMode:'fixed', ratioFixed:1.5, subjRatioMode:'fixed', subjRatioFixed:1.2, noNonbook:false };
 let SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
 
 function effRatio(ym){
@@ -723,7 +767,7 @@ function latestOnOrBefore(store, ym){
 // 다만 기준월까지 소장자료가 한 번도 들어오지 않아 장서현황 자체를 만들 수 없을 때만 따로 알린다.
 function findMissing(months, ym){
   const noMono = !!ym && !latestKeyOnOrBefore(MONO, ym);
-  const noNb = !!ym && !latestKeyOnOrBefore(NONBOOK, ym);
+  const noNb = !!ym && !SETTINGS.noNonbook && !latestKeyOnOrBefore(NONBOOK, ym);
   return {
     관리통계: [],
     단행본없음: noMono,
@@ -743,11 +787,11 @@ function calc(ym){
   const monoCF = monoY || latestOnOrBefore(MONO, ym);
   const nbCF = nbY || latestOnOrBefore(NONBOOK, ym);
   // 이번 달 값이 직접 없어도 이전 값(monoCF/nbCF)이 있으면 변화가 없었던 것으로 보아
-  // 월계(증분)는 0, 누계(소장수)는 이전 값을 그대로 이어서 쓴다. 이전 값조차 없으면 진짜 데이터 없음(null).
+  // 월계(증분)는 0, 누계(소장수)는 이전 값을 그대로 이어서 쓴다. 비도서 0권 처리 시 비도서는 0으로 채운다.
   const 장서_월계_도서 = monoY ? monoY.증분 : (monoCF ? ZERO11 : NULL11);
-  const 장서_월계_비도서 = nbY ? nbY.증분 : (nbCF ? ZERO11 : NULL11);
+  const 장서_월계_비도서 = nbY ? nbY.증분 : ((nbCF || SETTINGS.noNonbook) ? ZERO11 : NULL11);
   const 장서_누계_도서 = monoCF ? monoCF.소장수 : NULL11;
-  const 장서_누계_비도서 = nbCF ? nbCF.소장수 : NULL11;
+  const 장서_누계_비도서 = nbCF ? nbCF.소장수 : (SETTINGS.noNonbook ? ZERO11 : NULL11);
 
   const lu = LOAN_USER[ym];
   const etcY = ETC[ym];
@@ -835,7 +879,10 @@ function calc(ym){
 /* ===================== 렌더링 ===================== */
 function fmt(v){ return (v===null||v===undefined||Number(v)===0) ? '-' : Number(v).toLocaleString('ko-KR'); }
 
-function printLedger(){ window.print(); }   // A4 가로 1장 고정 (@page 로 지정)
+function printLedger(){
+  if (!preflightExport('인쇄')) return;
+  window.print();
+}   // A4 가로 1장 고정 (@page 로 지정)
 function td(v, cls){ return `<td class="num ${cls||''}">${fmt(v)}</td>`; }
 function contentTd(v, extra){ const empty=(v===undefined||v===null||v===''||v==='-'); return `<td class="content-row${empty?' is-empty':''}"${extra||''}>${empty?'-':v}</td>`; }
 
@@ -932,26 +979,61 @@ function renderMissingBanner(r){
   const pr = document.getElementById('missingBannerPrint');
   const ym = document.getElementById('baseMonth').value || '';
   const sy = ym ? schoolYearOfMonth(ym) : todaySchoolYear();
-  const msgs = [];
+
+  if (allDataMonths().length === 0){
+    on.hidden = false;
+    on.innerHTML = `<div class="empty-guide">
+      <div class="empty-guide-head">
+        <span><b>👋 처음 사용하시나요?</b> 아래 순서대로 입력하면 통계대장이 자동으로 완성됩니다.</span>
+        <button type="button" class="print-btn" data-empty-demo>예시 데이터로 먼저 체험하기</button>
+      </div>
+      <div class="empty-guide-steps">
+        <span><b>① DLS 파일 업로드</b> 단행본·비도서·대출 4개 파일 올리기</span>
+        <span><b>② 월별 수기입력</b> 개관일수·수업·행사 입력(자동 저장)</span>
+        <span><b>③ 인쇄 · 엑셀 저장</b> 기준월 선택 후 바로 출력</span>
+      </div>
+    </div>`;
+    pr.hidden = false;
+    pr.textContent = '⚠ 입력된 통계 데이터가 없습니다.';
+    return;
+  }
+
+  const items = [];
+  const prMsgs = [];
   if (r.missing.관리통계없음){
     const lacked = [r.missing.단행본없음 && '단행본', r.missing.비도서없음 && '비도서'].filter(Boolean).join('·');
-    msgs.push(`⚠ ${ym} 기준 소장자료(${lacked}) 값이 비어 있습니다. DLS 관리통계에서 마지막 구입·폐기 등 변화가 있었던 달(예: ${sy-1}년 3월 ~ 이번 달)부터 조회해 반출·업로드해 주세요.`);
+    const txt = `⚠ ${ym} 기준 소장자료(${lacked}) 값이 비어 있습니다. DLS 관리통계에서 마지막 구입·폐기 등 변화가 있었던 달(예: ${sy-1}년 3월 ~ 이번 달)부터 조회해 반출·업로드해 주세요.`;
+    const slotTarget = r.missing.단행본없음 ? 'mono' : 'nonbook';
+    items.push(`<div class="alert-item"><span>${txt}</span><span class="alert-actions"><button type="button" class="alert-action-btn" data-jump-upload="${slotTarget}">${lacked} 업로드 →</button></span></div>`);
+    prMsgs.push(txt);
   }
   const parts = [];
-  if (r.missing.대출.length) parts.push(`대출통계: ${r.missing.대출.join(', ')}`);
-  if (r.missing.기타입력.length) parts.push(`수기입력: ${r.missing.기타입력.join(', ')}`);
-  if (parts.length) msgs.push(`⚠ 학년도 누계에서 미입력 월이 제외되었습니다 — ${parts.join(' / ')}`);
-  if (msgs.length === 0){ on.hidden = true; pr.hidden = true; return; }
+  const actionBtns = [];
+  if (r.missing.대출.length){
+    parts.push(`대출통계: ${r.missing.대출.join(', ')}`);
+    actionBtns.push(`<button type="button" class="alert-action-btn" data-jump-upload="loanUser">대출 파일 올리기 →</button>`);
+  }
+  if (r.missing.기타입력.length){
+    parts.push(`수기입력: ${r.missing.기타입력.join(', ')}`);
+    const firstM = r.missing.기타입력[0];
+    actionBtns.push(`<button type="button" class="alert-action-btn" data-jump-manual="${firstM}">${firstM} 수기입력 →</button>`);
+  }
+  if (parts.length){
+    const txt = `⚠ 학년도 누계에서 미입력 월이 제외되었습니다 — ${parts.join(' / ')}`;
+    items.push(`<div class="alert-item"><span>${txt}</span><span class="alert-actions">${actionBtns.join('')}</span></div>`);
+    prMsgs.push(txt);
+  }
+  if (items.length === 0){ on.hidden = true; pr.hidden = true; return; }
   on.hidden = false;
-  on.innerHTML = `<div class="alert-box">${msgs.map(m=>`<div class="alert-item">${m}</div>`).join('')}</div>`;
-  pr.hidden = false; pr.textContent = msgs.join('  ');
+  on.innerHTML = `<div class="alert-box">${items.join('')}</div>`;
+  pr.hidden = false; pr.textContent = prMsgs.join('  ');
 }
 
 // 참고용 화면 전용 비교표: 통계대장 서식(printArea)과 무관하게 별도 패널에 그림.
 function renderRatioCompare(r){
   const box = document.getElementById('ratioCompareBox');
   if (!box) return;
-  if (r.missing.관리통계없음){
+  if (r.missing.단행본없음 && r.missing.비도서없음){
     box.innerHTML = '<p class="note" style="margin:0;">소장자료(관리통계) 값이 아직 없어 비교할 수 없습니다.</p>';
     return;
   }
@@ -961,6 +1043,11 @@ function renderRatioCompare(r){
     box.innerHTML = '<p class="note" style="margin:0;">소장 수량이 0이라 비교할 수 없습니다.</p>';
     return;
   }
+  const scopeBadge = (r.missing.비도서없음 && !r.missing.단행본없음)
+    ? ' <span class="badge warn">단행본 기준 (비도서 미입력)</span>'
+    : (SETTINGS.noNonbook && Object.keys(NONBOOK).length === 0)
+      ? ' <span class="badge muted">단행본 기준 (비도서 0권 처리)</span>'
+      : '';
   const rows = SUBJ11.map((name,i)=>{
     const count = total[i];
     const actual = count / grand * 100;
@@ -973,7 +1060,7 @@ function renderRatioCompare(r){
       const p = rec/100;
       need = Math.ceil((p*grand - count) / (1-p));
     }
-    return { name, actual, rec, diff, need };
+    return { name, count, actual, rec, diff, need };
   });
   const diffCell = d => {
     if (d===null) return '<td style="text-align:right;color:var(--sub);">권장 없음</td>';
@@ -986,14 +1073,26 @@ function renderRatioCompare(r){
     : `<td style="text-align:right;font-weight:700;">${n.toLocaleString('ko-KR')}권</td>`;
   const body = rows.map(row => `<tr>
       <th style="text-align:left;">${row.name}</th>
+      <td style="text-align:right;font-variant-numeric:tabular-nums;">${row.count.toLocaleString('ko-KR')}권</td>
       <td style="text-align:right;">${row.rec===undefined ? '-' : row.rec+'%'}</td>
       <td style="text-align:right;">${row.actual.toFixed(1)}%</td>
       ${diffCell(row.diff)}
       ${needCell(row.need)}
     </tr>`).join('');
-  box.innerHTML = `<div class="table-scroll"><table class="status-table" style="width:100%;">
-      <thead><tr><th style="text-align:left;">분류</th><th style="text-align:right;">권장 비율</th><th style="text-align:right;">현재 비율</th><th style="text-align:right;">차이</th><th style="text-align:right;">구입 필요 권수</th></tr></thead>
-      <tbody>${body}</tbody>
+  const sumRowHtml = `<tr style="background:#f8f9fb;font-weight:700;">
+      <th style="text-align:left;">합계</th>
+      <td style="text-align:right;font-variant-numeric:tabular-nums;">${grand.toLocaleString('ko-KR')}권</td>
+      <td style="text-align:right;">100%</td>
+      <td style="text-align:right;">100.0%</td>
+      <td style="text-align:right;color:var(--sub);">-</td>
+      <td style="text-align:right;color:var(--sub);">-</td>
+    </tr>`;
+  box.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px;">
+      <span>총 보유 장서: <b>${grand.toLocaleString('ko-KR')}권</b></span>${scopeBadge}
+    </div>
+    <div class="table-scroll"><table class="status-table" style="width:100%;">
+      <thead><tr><th style="text-align:left;">분류</th><th style="text-align:right;">보유 권수</th><th style="text-align:right;">권장 비율</th><th style="text-align:right;">현재 비율</th><th style="text-align:right;">차이</th><th style="text-align:right;">구입 필요 권수</th></tr></thead>
+      <tbody>${body}${sumRowHtml}</tbody>
     </table></div>
     <p class="note" style="margin-bottom:0;">차이는 <b>현재 비율 − 권장 비율</b>입니다(양수는 권장보다 많이 보유, 음수는 부족). ±3%p 이내는 색 표시 없이 참고만 하시면 됩니다.
     "구입 필요 권수"는 다른 분류는 그대로 두고 <b>이 분류만 추가로 구입</b>했을 때 권장 비율에 도달하는 데 필요한 권수(올림)이며, 실제로는 여러 분류를 같이 구입하는 경우가 많아 참고용입니다.</p>`;
@@ -1013,18 +1112,22 @@ function renderStatusTable(){
   const pill = on => on
     ? '<span class="status-pill on"><span class="dot on"></span>입력</span>'
     : '<span class="status-pill off">—</span>';
-  const pillMono = (store,k) => {
+  const pillMono = (store,k,isNonbook) => {
     if (store[k]) return '<span class="status-pill on"><span class="dot on"></span>입력</span>';
     const cfKey = latestKeyOnOrBefore(store, k);
     if (cfKey) return `<span class="status-pill carry" title="${cfKey} 기준 소장수에서 자동 이월됨"><span class="dot carry"></span>${shortYm(cfKey)} 이월</span>`;
+    if (isNonbook && SETTINGS.noNonbook) return '<span class="status-pill on" title="비도서 없음(0권)으로 처리됨"><span class="dot on"></span>0권 처리</span>';
     return '<span class="status-pill off">—</span>';
   };
   let html = `<thead><tr><th>월</th><th>단행본</th><th>비도서</th><th>대출-이용자별</th><th>대출-주제별</th><th>수기입력</th></tr></thead><tbody>`;
   allMonths.forEach(k=>{
-    html += `<tr><th>${k}</th>
-      <td>${pillMono(MONO,k)}</td><td>${pillMono(NONBOOK,k)}</td>
-      <td>${pill(!!LOAN_USER[k])}</td><td>${pill(!!LOAN_SUBJ[k])}</td>
-      <td>${pill(!!ETC[k])}</td></tr>`;
+    html += `<tr>
+      <th class="status-click" data-jump-base="${k}" title="${k} 기준월 통계대장 보기">${k}</th>
+      <td class="status-click" data-jump-upload="mono" title="단행본 업로드 카드로 이동">${pillMono(MONO,k,false)}</td>
+      <td class="status-click" data-jump-upload="nonbook" title="비도서 업로드 카드로 이동">${pillMono(NONBOOK,k,true)}</td>
+      <td class="status-click" data-jump-upload="loanUser" title="대출(이용자별) 업로드 카드로 이동">${pill(!!LOAN_USER[k])}</td>
+      <td class="status-click" data-jump-upload="loanSubj" title="대출(주제별) 업로드 카드로 이동">${pill(!!LOAN_SUBJ[k])}</td>
+      <td class="status-click" data-jump-manual="${k}" title="${k} 월별 수기입력으로 이동">${pill(!!ETC[k])}</td></tr>`;
   });
   html += '</tbody>';
   el.innerHTML = html;
@@ -1043,14 +1146,19 @@ function syncUploadBadges(){
   const syEnd = `${sy + 1}-02`;
   let readyCount = 0;
 
-  const setClassifyBadge = (id, store) => {
+  const setClassifyBadge = (id, store, isNonbook) => {
     const el = document.getElementById(id);
     if (!el) return;
     const syKeys = Object.keys(store).filter(k => schoolYearOfMonth(k) === sy).sort();
     const baseKey = latestKeyOnOrBefore(store, syStart);
     const anyUpToSy = latestKeyOnOrBefore(store, syEnd);
     if (!anyUpToSy){
-      el.className = 'badge muted'; el.textContent = '미입력';
+      if (isNonbook && SETTINGS.noNonbook){
+        el.className = 'badge ok'; el.textContent = '0권 처리';
+        readyCount++;
+      } else {
+        el.className = 'badge muted'; el.textContent = '미입력';
+      }
     } else if (!baseKey){
       el.className = 'badge warn'; el.textContent = `${syKeys.length}개월 · 3월 기준 없음`;
       readyCount++;
@@ -1075,12 +1183,68 @@ function syncUploadBadges(){
     }
   };
 
-  setClassifyBadge('badge-mono', MONO);
-  setClassifyBadge('badge-nonbook', NONBOOK);
+  setClassifyBadge('badge-mono', MONO, false);
+  setClassifyBadge('badge-nonbook', NONBOOK, true);
   setLoanBadge('badge-loanUser', LOAN_USER);
   setLoanBadge('badge-loanSubj', LOAN_SUBJ);
   const tabCount = document.getElementById('uploadTabCount');
   if (tabCount) tabCount.textContent = `${readyCount}/4`;
+
+  const slotStores = { mono: MONO, nonbook: NONBOOK, loanUser: LOAN_USER, loanSubj: LOAN_SUBJ };
+  Object.keys(slotStores).forEach(k => {
+    const btn = document.querySelector(`.slot-clear-btn[data-clear-slot="${k}"]`);
+    if (btn) btn.hidden = (Object.keys(slotStores[k]).length === 0);
+  });
+}
+
+function hasSampleData(){
+  return Object.values(SOURCE).some(s => s && Object.values(s).includes('sample'));
+}
+function syncDemoBanner(){
+  const el = document.getElementById('demoBanner');
+  if (el) el.hidden = !hasSampleData();
+}
+function clearSampleDataOnly(silent){
+  const stores = { mono: MONO, nonbook: NONBOOK, loanUser: LOAN_USER, loanSubj: LOAN_SUBJ, etc: ETC };
+  let removedAny = false;
+  Object.keys(SOURCE).forEach(ym => {
+    const s = SOURCE[ym];
+    if (!s) return;
+    Object.keys(stores).forEach(slot => {
+      if (s[slot] === 'sample'){
+        delete stores[slot][ym];
+        delete s[slot];
+        removedAny = true;
+      }
+    });
+    if (Object.keys(s).length === 0) delete SOURCE[ym];
+  });
+  if (allDataMonths().length === 0){
+    SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
+    syncSettingsUI();
+  }
+  if (removedAny && !silent){
+    clearUploadUI();
+    rebuildBaseMonthOptions();
+    render();
+  }
+  return removedAny;
+}
+function preflightExport(actionLabel){
+  if (manualDirty){
+    commitManualForm({ fromAuto: false });
+  }
+  const ym = document.getElementById('baseMonth').value;
+  if (!ym) return true;
+  const r = calc(ym);
+  const warns = [];
+  if (hasSampleData()) warns.push('예시(가상) 데이터가 포함되어 있습니다.');
+  if (r.개관일수 === null) warns.push(`${ym} 월간 개관일수가 비어 있어 서식에 "미입력"으로 표시됩니다.`);
+  if (warns.length){
+    const objSuffix = /인쇄$/.test(actionLabel) ? '를' : '을';
+    return confirm(`출력 전 확인:\n- ${warns.join('\n- ')}\n\n그래도 ${actionLabel}${objSuffix} 진행할까요?`);
+  }
+  return true;
 }
 
 // 학년도(3월~다음해 2월) 옵션을 채움. 특정 연도로 고정하지 않고, 오늘 날짜 기준 학년도 ± 1개년과
@@ -1185,7 +1349,8 @@ function resetAllData(){
   render();
 }
 
-function render(){
+function render(opts){
+  opts = opts || {};
   const ym = document.getElementById('baseMonth').value;
   if (!ym) return;
   const [y,m] = ym.split('-').map(Number);
@@ -1204,20 +1369,47 @@ function render(){
   renderRatioCompare(r);
   updateDynamicGuides();
   syncUploadBadges();
+  syncDemoBanner();
 
   const rTxt = (SETTINGS.ratioMode==='none') ? '미적용' : `${r.현재배율} (${MODE_LABEL[SETTINGS.ratioMode]})`;
   const sTxt = (SETTINGS.subjRatioMode==='none') ? '미적용' : `${r.현재자료배율} (${MODE_LABEL[SETTINGS.subjRatioMode]})`;
   document.getElementById('curRatioLabel').textContent = rTxt;
   document.getElementById('curSubjRatioLabel').textContent = sTxt;
 
-  loadManualForm();
+  if (!opts.skipManualForm) loadManualForm();
+  syncBaseMonthHint();
   autoSave();
 }
 
-/* ===================== 탭 전환 ===================== */
+/* ===================== 탭 전환 · 바로가기 ===================== */
 function activateTab(tabName){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
   document.querySelectorAll('.tab-panel').forEach(p=>p.hidden = (p.id !== 'tab-'+tabName));
+}
+function scrollToStep1(){
+  const panel = document.getElementById('step1Panel');
+  if (panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function jumpToUploadSlot(slotKey){
+  activateTab('upload');
+  scrollToStep1();
+  const slot = document.querySelector(`.upload-slot[data-drop-for="file-${slotKey}"]`);
+  if (slot){
+    slot.classList.remove('slot-pulse');
+    void slot.offsetWidth;
+    slot.classList.add('slot-pulse');
+    setTimeout(()=>slot.classList.remove('slot-pulse'), 1600);
+  }
+}
+function jumpToManualMonth(ym){
+  if (manualDirty) commitManualForm({ fromAuto: false });
+  activateTab('manual');
+  const msel = document.getElementById('manualMonth');
+  if (msel && [...msel.options].some(op=>op.value===ym)){
+    msel.value = ym;
+    loadManualForm(true);
+  }
+  scrollToStep1();
 }
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click', ()=> activateTab(btn.dataset.tab));
@@ -1226,21 +1418,58 @@ const gotoSettingsBtn = document.getElementById('gotoSettingsBtn');
 if (gotoSettingsBtn){
   gotoSettingsBtn.addEventListener('click', ()=>{
     activateTab('settings');
-    const panel = document.getElementById('step1Panel');
-    if (panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+    scrollToStep1();
   });
 }
 const manualSaveBtnTop = document.getElementById('manualSaveBtnTop');
 if (manualSaveBtnTop){
-  manualSaveBtnTop.addEventListener('click', ()=> document.getElementById('manualSaveBtn').click());
+  manualSaveBtnTop.addEventListener('click', ()=> commitManualForm({ fromAuto: false }));
+}
+document.addEventListener('click', (e)=>{
+  const emptyDemo = e.target.closest('[data-empty-demo]');
+  if (emptyDemo){ loadDemoData(); return; }
+  const jUp = e.target.closest('[data-jump-upload]');
+  if (jUp){ jumpToUploadSlot(jUp.dataset.jumpUpload); return; }
+  const jMan = e.target.closest('[data-jump-manual]');
+  if (jMan){ jumpToManualMonth(jMan.dataset.jumpManual); return; }
+  const jBase = e.target.closest('[data-jump-base]');
+  if (jBase){
+    const bm = document.getElementById('baseMonth');
+    if (bm && [...bm.options].some(op=>op.value===jBase.dataset.jumpBase)){
+      bm.value = jBase.dataset.jumpBase;
+      if (!manualDirty){
+        const msel = document.getElementById('manualMonth');
+        if (msel && [...msel.options].some(op=>op.value===bm.value)) msel.value = bm.value;
+      }
+      render();
+      document.getElementById('printArea').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
+});
+
+/* ===================== 월별 수기입력 폼 (실시간 자동 저장 + 즉시 저장) ===================== */
+let manualDirty = false;          // 자동 저장 디바운스 대기 중인 변경이 있는지
+let manualPrevMonth = null;
+let manualAutoTimer = null;
+
+function syncBaseMonthHint(){
+  const btn = document.getElementById('syncBaseMonthBtn');
+  if (!btn) return;
+  const bm = document.getElementById('baseMonth').value;
+  const mm = document.getElementById('manualMonth').value;
+  if (!bm || !mm || bm === mm){ btn.hidden = true; return; }
+  const [, m] = bm.split('-');
+  btn.textContent = `기준월(${Number(m)}월)로 맞추기`;
+  btn.hidden = false;
+}
+const syncBaseMonthBtn = document.getElementById('syncBaseMonthBtn');
+if (syncBaseMonthBtn){
+  syncBaseMonthBtn.addEventListener('click', ()=>{
+    const bm = document.getElementById('baseMonth').value;
+    if (bm) jumpToManualMonth(bm);
+  });
 }
 
-/* ===================== 월별 수기입력 폼 ===================== */
-let manualDirty = false;          // 저장하지 않은 수기입력이 있는지
-let manualPrevMonth = null;       // 월 전환 취소용
-
-// 수기입력은 "이 달 저장"을 눌러야만 계산에 반영된다. 예전에는 이 경고가 ①단계 탭 안에만 있어
-// ②단계·출력 화면에서는 보이지 않았고, 입력해 둔 값이 반영 안 된 채 출력이 옛 값으로 남는 일이 있었다.
 function syncDirtyBanner(){
   const flag = document.getElementById('manualDirtyFlag');
   if (flag) flag.hidden = !manualDirty;
@@ -1250,11 +1479,10 @@ function syncDirtyBanner(){
   const ym = document.getElementById('manualMonth').value || '';
   const [yy,mm] = ym.split('-');
   el.hidden = false;
-  el.textContent = `● ${yy}년 ${Number(mm)}월 수기입력이 아직 저장되지 않았습니다 — ①단계 "월별 수기입력" 탭에서 "이 달 저장"을 눌러야 아래 출력과 엑셀에 반영됩니다.`;
+  el.textContent = `● ${yy}년 ${Number(mm)}월 수기입력을 저장하는 중입니다...`;
 }
-window.addEventListener('beforeunload', (e)=>{
-  if (!manualDirty) return;
-  e.preventDefault(); e.returnValue = '';
+window.addEventListener('beforeunload', ()=>{
+  if (manualDirty) commitManualForm({ fromAuto: true });
 });
 // 같은 프로그램을 다른 탭·창에서 함께 열어 두면 자동저장이 서로를 덮어써 값이 옛 것으로 되돌아갈 수 있다.
 window.addEventListener('storage', (e)=>{
@@ -1268,7 +1496,6 @@ window.addEventListener('storage', (e)=>{
 function loadManualForm(force){
   const ym = document.getElementById('manualMonth').value;
   const e = ETC[ym] || {};
-  // 저장하지 않은 입력이 남아 있으면 화면 갱신(render) 때 값을 덮어쓰지 않는다.
   if (force || !manualDirty){
   document.getElementById('m-classCnt').value = e.횟수 ?? '';
   document.getElementById('m-classPeo').value = e.인원수 ?? '';
@@ -1287,7 +1514,10 @@ function loadManualForm(force){
   document.getElementById('manualSavedFlag').hidden = true;
   manualDirty = false;
   }
+  const delBtn = document.getElementById('manualDeleteBtn');
+  if (delBtn) delBtn.hidden = !ETC[ym];
   manualPrevMonth = ym;
+  syncBaseMonthHint();
   syncDirtyBanner();
 
   const rOn = (SETTINGS.ratioMode === 'monthly');
@@ -1301,10 +1531,49 @@ function loadManualForm(force){
     + `이용자료 관내추정 배율: ${MODE_LABEL[SETTINGS.subjRatioMode]}${SETTINGS.subjRatioMode==='none'?'':' / 기본 '+SETTINGS.subjRatioFixed}. `
     + `바꾸려면 위 "환경설정" 탭으로 이동하세요.`;
 }
+
+function commitManualForm(opts){
+  opts = opts || {};
+  if (manualAutoTimer){ clearTimeout(manualAutoTimer); manualAutoTimer = null; }
+  const ym = document.getElementById('manualMonth').value;
+  if (!ym) return;
+  const num = (id)=>{ const v = document.getElementById(id).value; return v===''?0:Number(v); };
+  const txt = (id)=>{ const v = document.getElementById(id).value.trim(); return v===''?null:v; };
+  const openDaysRaw = document.getElementById('m-openDays').value;
+  const openDays = openDaysRaw==='' ? null : Number(openDaysRaw);
+  const ratioVal = document.getElementById('m-ratio').value;
+  const ratio = ratioVal==='' ? null : Number(ratioVal);
+  const subjRatioVal = document.getElementById('m-subjRatio').value;
+  const subjRatio = subjRatioVal==='' ? null : Number(subjRatioVal);
+  ETC[ym] = {
+    횟수:num('m-classCnt'), 인원수:num('m-classPeo'), 수업내용:txt('m-classNote'),
+    행사학생:num('m-evStd'), 행사학부모:num('m-evPar'), 행사기타:num('m-evEtc'), 행사내용:txt('m-evNote'),
+    봉사학생:num('m-volStd'), 봉사학부모:num('m-volPar'),
+    개관일수:openDays, 기타업무:txt('m-etcWork'), 비고:txt('m-remark'),
+    비율: ratio, 자료배율: subjRatio,
+  };
+  SOURCE[ym] = SOURCE[ym] || {}; SOURCE[ym].etc = 'manual';
+  manualDirty = false;
+  rebuildBaseMonthOptions();
+  document.getElementById('manualMonth').value = ym;
+  render({ skipManualForm: true });
+  const delBtn = document.getElementById('manualDeleteBtn');
+  if (delBtn) delBtn.hidden = false;
+  const savedFlag = document.getElementById('manualSavedFlag');
+  if (savedFlag){
+    savedFlag.textContent = opts.fromAuto ? '✓ 자동 저장됨' : '✓ 저장됨';
+    savedFlag.hidden = false;
+  }
+  syncDirtyBanner();
+}
+
 document.getElementById('manualMonth').addEventListener('change', ()=>{
-  if (manualDirty && !confirm('저장하지 않은 입력이 있습니다. 저장하지 않고 다른 달로 이동할까요?')){
+  if (manualDirty && manualPrevMonth){
+    // 전환 직전에 이전 달의 미반영 입력을 자동 저장
+    const nextYm = document.getElementById('manualMonth').value;
     document.getElementById('manualMonth').value = manualPrevMonth;
-    return;
+    commitManualForm({ fromAuto: true });
+    document.getElementById('manualMonth').value = nextYm;
   }
   manualDirty = false;
   loadManualForm(true);
@@ -1320,37 +1589,34 @@ document.getElementById('manualMonth').addEventListener('change', ()=>{
     manualDirty = true;
     document.getElementById('manualSavedFlag').hidden = true;
     syncDirtyBanner();
+    if (manualAutoTimer) clearTimeout(manualAutoTimer);
+    manualAutoTimer = setTimeout(()=> commitManualForm({ fromAuto: true }), 350);
   });
 });
 
-document.getElementById('manualSaveBtn').addEventListener('click', ()=>{
+document.getElementById('manualSaveBtn').addEventListener('click', ()=> commitManualForm({ fromAuto: false }));
+document.getElementById('manualDeleteBtn').addEventListener('click', ()=>{
   const ym = document.getElementById('manualMonth').value;
-  if (!ym) return;
-  const num = (id)=>{ const v = document.getElementById(id).value; return v===''?0:Number(v); };
-  const txt = (id)=>{ const v = document.getElementById(id).value.trim(); return v===''?null:v; };
-  const ratioVal = document.getElementById('m-ratio').value;
-  const ratio = ratioVal==='' ? null : Number(ratioVal);
-  const subjRatioVal = document.getElementById('m-subjRatio').value;
-  const subjRatio = subjRatioVal==='' ? null : Number(subjRatioVal);
-  ETC[ym] = {
-    횟수:num('m-classCnt'), 인원수:num('m-classPeo'), 수업내용:txt('m-classNote'),
-    행사학생:num('m-evStd'), 행사학부모:num('m-evPar'), 행사기타:num('m-evEtc'), 행사내용:txt('m-evNote'),
-    봉사학생:num('m-volStd'), 봉사학부모:num('m-volPar'),
-    개관일수:num('m-openDays'), 기타업무:txt('m-etcWork'), 비고:txt('m-remark'),
-    비율: ratio, 자료배율: subjRatio,
-  };
-  SOURCE[ym] = SOURCE[ym] || {}; SOURCE[ym].etc = 'manual';
+  if (!ym || !ETC[ym]) return;
+  if (!confirm(`${ym} 월별 수기입력 데이터를 삭제할까요?`)) return;
+  delete ETC[ym];
+  if (SOURCE[ym]){
+    delete SOURCE[ym].etc;
+    if (Object.keys(SOURCE[ym]).length === 0) delete SOURCE[ym];
+  }
   manualDirty = false;
   rebuildBaseMonthOptions();
-  document.getElementById('manualMonth').value = ym;   // 목록 재구성 후에도 편집 중이던 달을 유지
+  document.getElementById('manualMonth').value = ym;
   render();
   loadManualForm(true);
-  document.getElementById('manualSavedFlag').hidden = false;
   syncDirtyBanner();
 });
 
 /* ===================== 엑셀 업로드 · 파싱 ===================== */
 function toRows(buf){
+  if (typeof XLSX === 'undefined'){
+    throw new Error('엑셀 읽기 라이브러리(SheetJS)를 불러오지 못했습니다. 학교 인터넷·방화벽 연결을 확인한 뒤 페이지를 새로고침해 주세요.');
+  }
   const wb = XLSX.read(buf, {type:'array', cellDates:true});
   const ws = wb.Sheets[wb.SheetNames[0]];
   return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
@@ -1509,6 +1775,43 @@ function describeClassifyUpload(store, fileName, monthsTouched, piiCols){
   };
 }
 
+function extractMetaText(rows, fileName){
+  const lines = [fileName || ''];
+  const limit = Math.min(rows.length, 12);
+  for (let i=0;i<limit;i++){
+    const txt = (rows[i]||[]).filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='').join(' ');
+    if (txt) lines.push(txt);
+  }
+  return lines.join(' ');
+}
+function checkLoanUserVsSubjAnomaly(months){
+  const suspicious = [];
+  months.forEach(ym=>{
+    const lu = LOAN_USER[ym], ls = LOAN_SUBJ[ym];
+    if (!lu || !ls) return;
+    const subjSum = sumArr(ls);
+    if (subjSum < 20) return;
+    const userSum = sumArr(GRADES.map(g=>lu[g]||0)) + (lu.교사||0) + (lu.학부모||0) + (lu.지역주민||0) + (lu.기타||0);
+    if (userSum >= subjSum * 0.98) suspicious.push(ym);
+  });
+  return suspicious.sort();
+}
+function describeLoanUpload(fileName, monthsTouched, piiCols){
+  const sorted = [...monthsTouched].sort();
+  const piiSuffix = piiCols.length ? ` · 개인정보 열(${piiCols.join(', ')}) 무시됨` : '';
+  const anom = checkLoanUserVsSubjAnomaly(sorted);
+  if (anom.length){
+    return {
+      level: 'warn',
+      text: `✓ ${fileName} — ${sorted.length}개월(${sorted.join(', ')}) 반영됨${piiSuffix}. ⚠ ${anom.join(', ')}의 이용자수 합계가 주제별 대출권수와 거의 같거나 더 큽니다. 이용자별 파일이 "대출권수"가 아닌 "대출이용자수"로 반출되었는지 확인해 주세요.`
+    };
+  }
+  return {
+    level: 'ok',
+    text: `✓ ${fileName} — ${sorted.length}개월(${sorted.join(', ')}) 반영됨${piiSuffix}`
+  };
+}
+
 function wireUpload(fileId, msgId, badgeId, handler, formatResult){
   const inputEl = document.getElementById(fileId);
   const msgEl = document.getElementById(msgId);
@@ -1524,7 +1827,17 @@ function wireUpload(fileId, msgId, badgeId, handler, formatResult){
       const buf = await file.arrayBuffer();
       const rows = toRows(buf);
       const piiCols = scanPiiColumns(rows);
-      const monthsTouched = handler(rows);
+      if (hasSampleData()){
+        if (confirm('현재 예시(가상) 데이터가 들어 있습니다.\n예시 데이터를 먼저 지우고 방금 올린 실제 파일만 반영할까요?\n\n[확인] 예시 지우고 반영 (권장)\n[취소] 예시를 유지한 채 덮어쓰기')){
+          clearSampleDataOnly(true);
+          clearUploadUI();
+        }
+      }
+      const monthsTouched = handler(rows, file.name);
+      if (monthsTouched === null){
+        msgEl.textContent = ''; msgEl.className = 'parse-msg';
+        return;
+      }
       rebuildBaseMonthOptions();
       render();
       if (formatResult){
@@ -1539,12 +1852,14 @@ function wireUpload(fileId, msgId, badgeId, handler, formatResult){
         msgEl.textContent = msg;
       }
       syncUploadBadges();
+      syncDemoBanner();
     } catch(err){
       rebuildBaseMonthOptions();
       render();
       msgEl.className = 'parse-msg err';
       msgEl.textContent = '✗ ' + err.message;
       syncUploadBadges();
+      syncDemoBanner();
     } finally {
       inputEl.value = '';
     }
@@ -1565,7 +1880,11 @@ function wireUpload(fileId, msgId, badgeId, handler, formatResult){
   }
 }
 
-wireUpload('file-mono','msg-mono','badge-mono', (rows)=>{
+wireUpload('file-mono','msg-mono','badge-mono', (rows, fileName)=>{
+  const meta = extractMetaText(rows, fileName);
+  if (/비도서/.test(meta) && !/단행본/.test(meta)){
+    if (!confirm('파일에 "비도서" 표시가 보입니다.\n단행본 칸에 비도서 파일을 잘못 올리신 것이 아닌지 확인해 주세요.\n\n그래도 단행본으로 반영할까요?')) return null;
+  }
   const {result, incomplete} = parseClassifyReport(rows);
   Object.keys(result).forEach(ym=>{
     if (!result[ym].소장수 || !result[ym].증분) return;
@@ -1576,8 +1895,16 @@ wireUpload('file-mono','msg-mono','badge-mono', (rows)=>{
   return Object.keys(result).filter(ym=>result[ym].소장수 && result[ym].증분);
 }, (fileName, months, piiCols)=> describeClassifyUpload(MONO, fileName, months, piiCols));
 
-wireUpload('file-nonbook','msg-nonbook','badge-nonbook', (rows)=>{
+wireUpload('file-nonbook','msg-nonbook','badge-nonbook', (rows, fileName)=>{
+  const meta = extractMetaText(rows, fileName);
+  if (/단행본/.test(meta) && !/비도서/.test(meta)){
+    if (!confirm('파일에 "단행본" 표시가 보입니다.\n비도서 칸에 단행본 파일을 잘못 올리신 것이 아닌지 확인해 주세요.\n\n그래도 비도서로 반영할까요?')) return null;
+  }
   const {result, incomplete} = parseClassifyReport(rows);
+  if (SETTINGS.noNonbook){
+    SETTINGS.noNonbook = false;
+    syncSettingsUI();
+  }
   Object.keys(result).forEach(ym=>{
     if (!result[ym].소장수 || !result[ym].증분) return;
     NONBOOK[ym] = {소장수:result[ym].소장수, 증분:result[ym].증분};
@@ -1586,15 +1913,45 @@ wireUpload('file-nonbook','msg-nonbook','badge-nonbook', (rows)=>{
   if (incomplete.length) throw new Error(`일부 월은 소장수·증분 중 하나가 없어 제외됨: ${incomplete.join(', ')} (그래도 나머지 월은 반영됨)`);
   return Object.keys(result).filter(ym=>result[ym].소장수 && result[ym].증분);
 }, (fileName, months, piiCols)=> describeClassifyUpload(NONBOOK, fileName, months, piiCols));
-wireUpload('file-loanUser','msg-loanUser','badge-loanUser', (rows)=>{
+
+wireUpload('file-loanUser','msg-loanUser','badge-loanUser', (rows, fileName)=>{
+  const meta = extractMetaText(rows, fileName);
+  if (/대출권수/.test(meta) && !/대출이용자|이용자수/.test(meta)){
+    if (!confirm('파일에 "대출권수" 표시가 보입니다.\n이용자별 대출통계는 반드시 "대출이용자수"로 변경해 반출해야 합니다.\n\n그래도 반영할까요?')) return null;
+  }
   const result = parseLoanUserReport(rows);
   Object.keys(result).forEach(ym=>{ LOAN_USER[ym]=result[ym]; SOURCE[ym]=SOURCE[ym]||{}; SOURCE[ym].loanUser='upload'; });
   return Object.keys(result);
-});
+}, (fileName, months, piiCols)=> describeLoanUpload(fileName, months, piiCols));
+
 wireUpload('file-loanSubj','msg-loanSubj','badge-loanSubj', (rows)=>{
   const result = parseLoanSubjReport(rows);
   Object.keys(result).forEach(ym=>{ LOAN_SUBJ[ym]=result[ym]; SOURCE[ym]=SOURCE[ym]||{}; SOURCE[ym].loanSubj='upload'; });
   return Object.keys(result);
+}, (fileName, months, piiCols)=> describeLoanUpload(fileName, months, piiCols));
+
+document.querySelectorAll('.slot-clear-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const slot = btn.dataset.clearSlot;
+    const labels = { mono:'소장자료 현황 — 단행본', nonbook:'소장자료 현황 — 비도서', loanUser:'대출통계 — 이용자별', loanSubj:'대출통계 — 주제별' };
+    const stores = { mono:MONO, nonbook:NONBOOK, loanUser:LOAN_USER, loanSubj:LOAN_SUBJ };
+    if (!confirm(`"${labels[slot]}" 데이터를 모두 지울까요?`)) return;
+    clearObj(stores[slot]);
+    Object.keys(SOURCE).forEach(ym=>{
+      if (SOURCE[ym]){
+        delete SOURCE[ym][slot];
+        if (Object.keys(SOURCE[ym]).length === 0) delete SOURCE[ym];
+      }
+    });
+    const msgEl = document.getElementById('msg-'+slot);
+    if (msgEl){ msgEl.textContent = ''; msgEl.className = 'parse-msg'; }
+    rebuildBaseMonthOptions();
+    render();
+  });
+});
+document.getElementById('clearSampleBtn').addEventListener('click', ()=>{
+  if (!confirm('예시(가상) 데이터만 지우고 실제 입력한 데이터는 유지할까요?')) return;
+  clearSampleDataOnly(false);
 });
 
 
@@ -1606,6 +1963,8 @@ function syncSettingsUI(){
   document.getElementById('set-subjRatioFixed').value = SETTINGS.subjRatioFixed;
   document.getElementById('set-ratioFixed').disabled = (SETTINGS.ratioMode === 'none');
   document.getElementById('set-subjRatioFixed').disabled = (SETTINGS.subjRatioMode === 'none');
+  const nbChk = document.getElementById('opt-noNonbook');
+  if (nbChk) nbChk.checked = !!SETTINGS.noNonbook;
 }
 function wireSettings(){
   document.querySelectorAll('input[name="ratioMode"]').forEach(el=>{
@@ -1620,6 +1979,10 @@ function wireSettings(){
   document.getElementById('set-subjRatioFixed').addEventListener('input', e=>{
     const v = Number(e.target.value); SETTINGS.subjRatioFixed = (e.target.value===''||!isFinite(v)) ? 0 : v; render();
   });
+  const nbChk = document.getElementById('opt-noNonbook');
+  if (nbChk){
+    nbChk.addEventListener('change', ()=>{ SETTINGS.noNonbook = nbChk.checked; render(); });
+  }
 }
 
 /* ===================== 저장 · 불러오기 =====================
@@ -1908,6 +2271,7 @@ function buildStyledSheet(wb, ym){
 }
 
 async function exportExcelStyled(){
+  if (!preflightExport('엑셀(서식) 저장')) return;
   if (typeof ExcelJS === 'undefined'){
     alert('서식 포함 저장에 필요한 라이브러리(ExcelJS)를 불러오지 못했습니다.\n인터넷 연결을 확인하시거나 "엑셀 저장 (값만)"을 이용해주세요.');
     return;
@@ -1987,6 +2351,11 @@ function buildPlainSheet(ym){
 }
 
 function exportExcelPlain(){
+  if (!preflightExport('엑셀(값만) 저장')) return;
+  if (typeof XLSX === 'undefined'){
+    alert('엑셀 저장에 필요한 라이브러리(SheetJS)를 불러오지 못했습니다.\n인터넷 연결을 확인한 뒤 새로고침해 주세요.');
+    return;
+  }
   const list = exportMonthList();
   if (!list.length){ alert('기준월을 먼저 고르세요.'); return; }
   const wb = XLSX.utils.book_new();
@@ -1995,7 +2364,14 @@ function exportExcelPlain(){
 }
 
 /* ===================== 초기화 ===================== */
-document.getElementById('baseMonth').addEventListener('change', render);
+document.getElementById('baseMonth').addEventListener('change', ()=>{
+  const bm = document.getElementById('baseMonth').value;
+  if (!manualDirty && bm){
+    const msel = document.getElementById('manualMonth');
+    if (msel && [...msel.options].some(op=>op.value===bm)) msel.value = bm;
+  }
+  render();
+});
 document.getElementById('schoolYear').addEventListener('change', ()=>{
   rebuildBaseMonthOptions();
   render();
