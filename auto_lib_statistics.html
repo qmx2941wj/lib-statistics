@@ -54,8 +54,37 @@
   .slot-clear-btn{margin-left:auto;font-size:11.5px;padding:4px 9px;border:1px solid #f2c6c6;border-radius:7px;background:#fff;color:#b91c1c;font-weight:600;cursor:pointer;font-family:inherit;}
   .slot-clear-btn:hover{background:#fdecec;}
   .slot-clear-btn[hidden]{display:none;}
-  .opt-check{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--sub);cursor:pointer;user-select:none;}
+  .opt-check{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:var(--sub);cursor:pointer;user-select:none;}
   .opt-check input{margin:0;cursor:pointer;}
+  .preset-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:-2px 0 8px;}
+  .preset-chip{font-size:11.5px;padding:3px 9px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;font-family:inherit;}
+  .preset-chip:hover{border-color:var(--accent);color:var(--accent);}
+  .preset-chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);}
+  .preset-chip:disabled{opacity:.45;cursor:not-allowed;}
+  .ratio-preview{margin-top:8px;padding:7px 10px;border-radius:8px;background:#f8f9fb;border:1px solid var(--line);font-size:11.8px;color:var(--ink);line-height:1.5;}
+  .ratio-preview b{color:var(--accent);}
+  .monthly-cta{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:8px;background:#f0f6ff;border:1px solid #c8dcff;font-size:11.8px;color:#1e40af;}
+  .monthly-cta[hidden]{display:none;}
+  .backup-meta{font-size:11.5px;color:var(--sub);}
+  .step-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .step-head-row .step-title{margin:0;}
+  .step-summary-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;background:#f8f9fb;border:1px solid var(--line);font-size:12.5px;color:var(--ink);}
+  .step-summary-bar[hidden]{display:none;}
+  .month-nav-group{display:inline-flex;align-items:center;gap:4px;}
+  .nav-arrow-btn{width:30px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:12px;cursor:pointer;font-family:inherit;}
+  .nav-arrow-btn:hover:not(:disabled){background:#f1f1f3;border-color:#c7c7cc;}
+  .nav-arrow-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .edit-jump-btn{margin-left:8px;font-size:11px;font-weight:600;padding:2px 7px;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;color:var(--accent);cursor:pointer;font-family:inherit;vertical-align:middle;}
+  .edit-jump-btn:hover{background:var(--accent-bg);border-color:var(--accent);}
+  .settings-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;}
+  .ratio-edit-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;}
+  @media (max-width:760px){ .ratio-edit-grid{grid-template-columns:repeat(2,1fr);} }
+  .ratio-edit-item{display:flex;flex-direction:column;gap:3px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fcfcfd;}
+  .ratio-edit-item label{font-size:11.5px;color:var(--sub);font-weight:600;}
+  .ratio-edit-item .ratio-in-wrap{display:flex;align-items:center;gap:4px;}
+  .ratio-edit-item input[type=number]{width:100%;min-width:0;padding:5px 7px;font-size:13px;}
+  .ratio-edit-item span{font-size:12px;color:var(--sub);}
+  .ratio-sum-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;}
   .print-preview-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:18px;}
   .print-preview-wrap > #printArea{margin-bottom:0;}
   @media screen and (max-width:760px){
@@ -298,7 +327,7 @@
 <body>
 <div class="wrap">
   <div class="page-head no-print">
-    <h1>학교도서관 통계대장 자동계산 <span style="font-size:11px;font-weight:400;color:var(--sub);" id="appVersion">v2.261226175200</span></h1>
+    <h1>학교도서관 통계대장 자동계산 <span style="font-size:11px;font-weight:400;color:var(--sub);" id="appVersion">v2.261226181700</span></h1>
     <span class="badge ok">🔒 서버 전송 없음 · 브라우저 내 로컬 처리</span>
   </div>
   <p class="desc no-print">
@@ -325,17 +354,25 @@
 
   <!-- ===================== STEP 1: 데이터 입력 ===================== -->
   <div class="panel no-print" id="step1Panel">
-    <h2 class="step-title"><span class="step-num">1</span> 데이터 입력</h2>
+    <div class="step-head-row">
+      <h2 class="step-title"><span class="step-num">1</span> 데이터 입력</h2>
+      <button type="button" class="ghost-btn" id="toggleStep1Btn" style="font-size:12px;padding:4px 10px;">접기 ▲</button>
+    </div>
+    <div class="step-summary-bar" id="step1SummaryBar" hidden>
+      <span id="step1SummaryText"></span>
+      <button type="button" class="link-btn" id="expandStep1Link">입력 영역 펼치기 ▼</button>
+    </div>
+    <div id="step1Body">
     <div class="step-toolbar">
       <div class="ctrl-row">
         <label for="schoolYear">학년도</label>
         <select id="schoolYear"></select>
-        <span style="font-size:11.5px;color:var(--sub);">3월~다음해 2월 단위 · 자동 저장됨</span>
+        <span style="font-size:11.5px;color:var(--sub);">3월~다음해 2월 · 자동 저장 · <span class="backup-meta" id="backupMetaToolbar">백업 기록 없음</span></span>
       </div>
       <div class="ctrl-row">
         <button type="button" class="ghost-btn" id="saveJsonBtn" title="현재 입력값과 설정을 JSON 파일로 백업">설정·입력값 저장(JSON)</button>
         <button type="button" class="ghost-btn" id="loadJsonBtn" title="백업해 둔 JSON 파일 불러오기">불러오기</button>
-        <input type="file" id="loadJsonInput" accept=".json,application/json" hidden>
+        <input type="file" id="loadJsonInput" accept=".json,application/json" aria-label="설정 및 입력값 JSON 파일 불러오기" hidden>
         <button type="button" class="ghost-btn" id="loadDemoBtn" title="화면 확인용 예시 데이터 채우기">예시 미리보기</button>
         <button type="button" class="ghost-btn danger" id="resetAllBtn" title="모든 입력값과 설정 삭제">전체 초기화</button>
       </div>
@@ -343,7 +380,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="upload">DLS 파일 업로드 <span class="tab-count" id="uploadTabCount">0/4</span></button>
       <button class="tab-btn" data-tab="manual">월별 수기입력</button>
-      <button class="tab-btn" data-tab="settings">환경설정 (배율)</button>
+      <button class="tab-btn" data-tab="settings">환경설정</button>
       <button class="tab-btn" data-tab="status">입력 현황</button>
     </div>
 
@@ -382,13 +419,13 @@
             <b>조회 기간 (월별): 마지막 구입·폐기 등 변화가 있었던 달(전 학년도 포함) ~ 이번 달</b><br>
             비도서는 변화가 드물어 3월부터 조회하면 빈 파일이 될 수 있습니다. <b data-prev-sy-start>전년도 3월</b><b> ~ 이번 달</b>처럼 넓게 조회하면 이전 최신 값이 자동 이월됩니다.
           </div>
+          <label class="opt-check"><input type="checkbox" id="opt-noNonbook"> 비도서 없음 (0권으로 처리)</label>
           <div class="file-row">
             <label class="file-pick-btn" for="file-nonbook">파일 선택 (.xlsx)</label>
             <span class="file-drop-hint">또는 여기에 드롭</span>
             <button type="button" class="slot-clear-btn" data-clear-slot="nonbook" hidden>지우기</button>
             <input type="file" id="file-nonbook" accept=".xlsx,.xls" class="sr-only">
           </div>
-          <label class="opt-check"><input type="checkbox" id="opt-noNonbook"> 비도서 없음 (0권으로 처리)</label>
           <div class="parse-msg" id="msg-nonbook"></div>
         </div>
 
@@ -432,12 +469,16 @@
       <div class="ctrl-row" style="justify-content:space-between;margin-bottom:12px;">
         <div class="ctrl-row">
           <label for="manualMonth">입력할 월</label>
-          <select id="manualMonth"></select>
+          <span class="month-nav-group">
+            <button type="button" class="nav-arrow-btn" id="manualMonthPrev" title="이전 달">◀</button>
+            <select id="manualMonth"></select>
+            <button type="button" class="nav-arrow-btn" id="manualMonthNext" title="다음 달">▶</button>
+          </span>
           <button type="button" class="link-btn" id="syncBaseMonthBtn" hidden></button>
           <span class="saved-flag" id="manualSavedFlag" hidden>✓ 자동 저장됨</span>
           <span class="dirty-flag" id="manualDirtyFlag" hidden>● 저장 중...</span>
         </div>
-        <button type="button" class="save-btn" id="manualSaveBtnTop">이 달 저장</button>
+        <button type="button" class="ghost-btn danger" id="manualDeleteBtn" hidden>이 달 삭제</button>
       </div>
       <div class="form-grid">
         <div class="form-box">
@@ -479,14 +520,19 @@
         </div>
       </div>
       <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button class="save-btn" id="manualSaveBtn">이 달 저장</button>
-        <button type="button" class="ghost-btn danger" id="manualDeleteBtn" hidden>이 달 삭제</button>
+        <button type="button" class="ghost-btn" id="manualSaveBtn">지금 저장 확인</button>
         <span class="note" style="margin:0;">입력하면 자동으로 반영·저장됩니다. 배율 칸은 환경설정에서 <b>월별 직접입력</b>을 선택했을 때만 활성화됩니다.</span>
       </div>
     </div>
 
     <div class="tab-panel" id="tab-settings" hidden>
-      <p class="note" style="margin:0 0 12px;">관외 실측치에 곱해 관내 이용 규모를 추정하는 배율 설정입니다. 변경 즉시 자동 저장됩니다.</p>
+      <div class="settings-head">
+        <p class="note" style="margin:0;">관외 실측치에 곱해 관내 이용 규모를 추정하는 배율과 학교별 옵션을 정합니다. 변경 즉시 자동 저장됩니다.</p>
+        <div class="ctrl-row">
+          <span class="saved-flag" id="settingsSavedFlag" hidden>✓ 설정 자동 저장됨</span>
+          <button type="button" class="ghost-btn" id="resetRatioDefaultsBtn" style="font-size:12px;padding:5px 10px;">배율 기본값 복원</button>
+        </div>
+      </div>
       <div class="form-grid">
         <div class="form-box">
           <h3>관내 열람자 배율 (2. 이용자 현황)</h3>
@@ -495,8 +541,23 @@
             <label><input type="radio" name="ratioMode" value="none"> 미적용</label>
             <label><input type="radio" name="ratioMode" value="monthly"> 월별 직접입력</label>
           </div>
-          <div class="field-row"><label for="set-ratioFixed">기본 배율</label><input type="number" id="set-ratioFixed" step="0.1" min="0" style="width:90px;"></div>
-          <p class="set-note">관외 대출 <b>인원수</b> × 배율로 관내 인원 추정. 미적용 시 관내 칸은 "-"로 표시됩니다.</p>
+          <div class="field-row">
+            <label for="set-ratioFixed" id="lbl-ratioFixed">적용 배율</label>
+            <input type="number" id="set-ratioFixed" step="0.1" min="0" style="width:90px;">
+          </div>
+          <div class="preset-row" data-preset-for="ratioFixed">
+            <span style="font-size:11px;color:var(--sub);">자주 쓰는 값:</span>
+            <button type="button" class="preset-chip" data-val="1">1.0</button>
+            <button type="button" class="preset-chip" data-val="1.2">1.2</button>
+            <button type="button" class="preset-chip" data-val="1.5">1.5</button>
+            <button type="button" class="preset-chip" data-val="2">2.0</button>
+          </div>
+          <p class="set-note" id="note-ratioMode">관외 대출 <b>인원수</b> × 배율로 관내 인원 추정. 모든 달에 동일한 배율이 적용됩니다.</p>
+          <div class="monthly-cta" id="cta-ratioMonthly" hidden>
+            <span>각 달의 배율은 <b>월별 수기입력</b> 탭에서 입력합니다(빈 달은 위 기본값 사용).</span>
+            <button type="button" class="link-btn" data-jump-manual-cur="m-ratio">수기입력에서 입력 →</button>
+          </div>
+          <div class="ratio-preview" id="preview-ratio"></div>
         </div>
         <div class="form-box">
           <h3>이용자료 관내추정 배율 (3. 이용자료 현황)</h3>
@@ -505,8 +566,69 @@
             <label><input type="radio" name="subjRatioMode" value="none"> 미적용</label>
             <label><input type="radio" name="subjRatioMode" value="monthly"> 월별 직접입력</label>
           </div>
-          <div class="field-row"><label for="set-subjRatioFixed">기본 배율</label><input type="number" id="set-subjRatioFixed" step="0.1" min="0" style="width:90px;"></div>
-          <p class="set-note">관외 대출 <b>건수 합계</b> × 배율로 관내 건수 추정. 누계는 매달 반올림한 값을 합산합니다.</p>
+          <div class="field-row">
+            <label for="set-subjRatioFixed" id="lbl-subjRatioFixed">적용 배율</label>
+            <input type="number" id="set-subjRatioFixed" step="0.1" min="0" style="width:90px;">
+          </div>
+          <div class="preset-row" data-preset-for="subjRatioFixed">
+            <span style="font-size:11px;color:var(--sub);">자주 쓰는 값:</span>
+            <button type="button" class="preset-chip" data-val="1">1.0</button>
+            <button type="button" class="preset-chip" data-val="1.2">1.2</button>
+            <button type="button" class="preset-chip" data-val="1.5">1.5</button>
+            <button type="button" class="preset-chip" data-val="2">2.0</button>
+          </div>
+          <p class="set-note" id="note-subjRatioMode">관외 대출 <b>건수 합계</b> × 배율로 관내 건수 추정. 모든 달에 동일한 배율이 적용됩니다.</p>
+          <div class="monthly-cta" id="cta-subjRatioMonthly" hidden>
+            <span>각 달의 배율은 <b>월별 수기입력</b> 탭에서 입력합니다(빈 달은 위 기본값 사용).</span>
+            <button type="button" class="link-btn" data-jump-manual-cur="m-subjRatio">수기입력에서 입력 →</button>
+          </div>
+          <div class="ratio-preview" id="preview-subjRatio"></div>
+        </div>
+        <div class="form-box" style="grid-column:1 / -1;">
+          <h3>학교 · 자료 · 출력 옵션</h3>
+          <div class="form-grid" style="gap:12px;">
+            <div>
+              <div class="field-row">
+                <label for="set-schoolName">학교명 (선택)</label>
+                <input type="text" id="set-schoolName" placeholder="예: OO초등학교">
+              </div>
+              <p class="set-note" style="margin-bottom:10px;">입력하면 엑셀·JSON 저장 파일명 앞에 학교명이 자동으로 붙습니다(통계대장 본문 서식은 그대로 유지).</p>
+              <div class="field-row" style="margin-bottom:4px;">
+                <label style="min-width:120px;">개관일수 미입력 시</label>
+                <div class="radio-row" style="margin:0;">
+                  <label><input type="radio" name="openDaysEmptyMode" value="label"> "미입력" 표시</label>
+                  <label><input type="radio" name="openDaysEmptyMode" value="blank"> 공란(빈칸) 표시</label>
+                </div>
+              </div>
+              <p class="set-note">개관일수를 비워둔 채 인쇄·엑셀 저장할 때의 표기 방식입니다.</p>
+            </div>
+            <div>
+              <label class="opt-check" style="color:var(--ink);font-weight:600;margin-bottom:8px;">
+                <input type="checkbox" id="set-noNonbook"> 비도서 없음 (0권으로 처리)
+              </label>
+              <p class="set-note" style="margin:0 0 10px;">업로드 탭 ② 비도서 카드의 옵션과 연동됩니다. 비도서가 없는 학교에서 누락 경고를 끄고 0권으로 집계합니다.</p>
+              <label class="opt-check" style="color:var(--ink);font-weight:600;margin-bottom:6px;">
+                <input type="checkbox" id="set-showRatioCompare"> 장서 구성비 비교 패널 표시 (화면 참고용)
+              </label>
+              <p class="set-note" style="margin:0;">통계대장 하단의 장서 구성비 비교표를 화면에 표시할지 정합니다.</p>
+            </div>
+          </div>
+        </div>
+        <div class="form-box" style="grid-column:1 / -1;" id="customRatioSettingsBox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin:0;">장서 구성비 권장 비율 (참고용 비교표 기준)</h3>
+            <label class="opt-check" style="margin:0;color:var(--ink);font-weight:600;">
+              <input type="checkbox" id="set-customRatioEnabled"> 권장 비율 수정 (학교 자체 비율 사용)
+            </label>
+          </div>
+          <p class="set-note" id="customRatioSummary" style="margin:0;"></p>
+          <div id="customRatioEditor" hidden>
+            <div class="ratio-edit-grid" id="customRatioGrid"></div>
+            <div class="ratio-sum-row">
+              <span id="customRatioSumBadge"></span>
+              <button type="button" class="ghost-btn" id="resetRecRatioBtn" style="font-size:12px;padding:4px 10px;">초등학교 기본값으로 복원</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -522,6 +644,7 @@
         <b>각 칸을 클릭하면 해당 입력 화면으로 바로 이동합니다.</b>
       </p>
     </div>
+    </div>
   </div>
 
   <!-- ===================== STEP 2: 기준월 · 배율 · 출력 ===================== -->
@@ -529,7 +652,11 @@
     <h2 class="step-title"><span class="step-num">2</span> 기준월 선택 및 출력</h2>
     <div class="ctrl-row ctrl-row-1line">
       <label for="baseMonth">기준일(월말)</label>
-      <select id="baseMonth"></select>
+      <span class="month-nav-group">
+        <button type="button" class="nav-arrow-btn" id="baseMonthPrev" title="이전 달">◀</button>
+        <select id="baseMonth"></select>
+        <button type="button" class="nav-arrow-btn" id="baseMonthNext" title="다음 달">▶</button>
+      </span>
       <button class="print-btn" id="printBtn" title="인쇄 미리보기 (A4 가로, 1장)">인쇄</button>
       <button class="ghost-btn" id="xlsxStyledBtn" title="엑셀 저장 (서식 포함, 3월~기준월 시트별)">엑셀(서식)</button>
       <button class="ghost-btn" id="xlsxPlainBtn" title="엑셀 저장 (값만, 3월~기준월 시트별)">엑셀(값만)</button>
@@ -564,6 +691,7 @@
       <span class="od-label">월간 개관 일수 :</span>
       <span class="od-val" id="openDaysValue"></span>
       <span class="od-unit">일</span>
+      <button type="button" class="edit-jump-btn no-print" data-jump-manual-cur="m-openDays" title="월별 수기입력에서 개관일수 수정">✎ 수정</button>
     </div>
     <div class="gap-row2"></div>
     <div id="missingBannerPrint" hidden style="font-size:11px;color:#b45309;margin:-4px 0 8px;"></div>
@@ -597,7 +725,7 @@
     </section>
 
     <section>
-      <div class="sec-head"><span class="sec-title">4. 학교도서관활용수업 및 활용프로그램</span></div>
+      <div class="sec-head"><span class="sec-title">4. 학교도서관활용수업 및 활용프로그램</span><button type="button" class="edit-jump-btn no-print" data-jump-manual-cur="m-classCnt" title="월별 수기입력에서 활용수업·행사 수정">✎ 수정</button></div>
       <div class="table-scroll">
         <div class="dual-table-wrap">
           <table id="tbl-program-class" class="tbl-class"></table>
@@ -609,7 +737,7 @@
     </section>
 
     <section>
-      <div class="sec-head"><span class="sec-title">5. 기 타</span></div>
+      <div class="sec-head"><span class="sec-title">5. 기 타</span><button type="button" class="edit-jump-btn no-print" data-jump-manual-cur="m-volStd" title="월별 수기입력에서 자원봉사·기타업무 수정">✎ 수정</button></div>
       <div class="table-scroll">
         <table id="tbl-etc"></table>
       </div>
@@ -619,8 +747,11 @@
 
   <!-- ===================== 참고: 장서 구성비 비교(화면 전용, 통계대장 서식에는 포함 안 됨) ===================== -->
   <div class="panel no-print" id="ratioComparePanel">
-    <h2 class="step-title">📚 장서 구성비 비교 (참고용)</h2>
-    <p class="note" style="margin-top:0;">기준월 시점 누계(도서+비도서 합계) 기준으로, 초등학교 학교도서관 권장 구성비와 비교한 값입니다. 통계대장 출력·엑셀 저장에는 포함되지 않고 이 화면에서만 확인할 수 있습니다.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+      <h2 class="step-title" style="margin:0;">📚 장서 구성비 비교 (참고용)</h2>
+      <button type="button" class="link-btn" id="gotoCustomRatioBtn">권장 비율 수정 →</button>
+    </div>
+    <p class="note" style="margin-top:0;">기준월 시점 누계(도서+비도서 합계) 기준으로 권장 구성비와 비교한 값입니다. 기본값은 초등학교 학교도서관 권장 비율이며, 환경설정에서 학교 자체 비율로 수정할 수 있습니다. 통계대장 출력·엑셀 저장에는 포함되지 않습니다.</p>
     <div id="ratioCompareBox"></div>
   </div>
 
@@ -633,16 +764,17 @@
 
 <script>
 /* ===================== 프로그램 버전 ===================== */
-const APP_VERSION = '2.261226175200';
+const APP_VERSION = '2.261226181700';
 
 /* ===================== 원자료 저장소 (업로드·수기입력으로 채워짐) ===================== */
 const SUBJ11 = ['총류','철학','종교','사회과학','자연과학','기술과학','예술','언어','문학','역사','기타'];
 const SUBJ10 = ['총류','철학','종교','사회과학','자연과학','기술과학','예술','언어','문학','역사'];
 const GRADES = ['1학년','2학년','3학년','4학년','5학년','6학년'];
 
-// 초등학교 학교도서관 장서 구성 권장 비율(참고용). 사용자 제공값(철학~역사 9개 항목, 95%)에
+// 초등학교 학교도서관 장서 구성 권장 비율(기본값, 참고용). 사용자 제공값(철학~역사 9개 항목, 95%)에
 // 총류(000) 5%를 더해 정확히 100%로 맞춤. '기타'(미분류)는 권장 기준이 없어 포함하지 않음.
-const RECOMMENDED_RATIO = { 총류:5, 철학:3, 종교:3, 사회과학:9, 자연과학:15, 기술과학:9, 예술:6, 언어:3, 문학:30, 역사:17 };
+const DEFAULT_RECOMMENDED_RATIO = { 총류:5, 철학:3, 종교:3, 사회과학:9, 자연과학:15, 기술과학:9, 예술:6, 언어:3, 문학:30, 역사:17 };
+const RECOMMENDED_RATIO = DEFAULT_RECOMMENDED_RATIO;
 
 // 실제로 계산에 쓰이는 저장소. 처음엔 비어 있고, 파일 업로드·수기입력으로 채워짐(특정 학교·학년도로 고정돼 있지 않음).
 const MONO = {}, NONBOOK = {}, LOAN_USER = {}, LOAN_SUBJ = {}, ETC = {};
@@ -650,12 +782,48 @@ const MONO = {}, NONBOOK = {}, LOAN_USER = {}, LOAN_SUBJ = {}, ETC = {};
 const SOURCE = {};
 
 /* ===================== 환경설정 =====================
-   배율(ratio) 적용 방식. 세 가지 모드를 두고, 값 자체도 저장 대상에 포함함.
+   배율(ratio) 적용 방식 및 학교별 옵션. 모든 설정은 브라우저 자동저장 및 JSON 백업에 함께 포함됨.
    fixed   = 전 기간 같은 값(기본 배율)
    none    = 배율 미적용(관내 추정 안 함 → 0으로 계산되어 출력에 "-")
    monthly = 달마다 따로 입력(월별 수기입력의 값, 비면 기본 배율)                         */
-const DEFAULT_SETTINGS = { ratioMode:'fixed', ratioFixed:1.5, subjRatioMode:'fixed', subjRatioFixed:1.2, noNonbook:false };
-let SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
+const DEFAULT_SETTINGS = {
+  ratioMode:'fixed', ratioFixed:1.5,
+  subjRatioMode:'fixed', subjRatioFixed:1.2,
+  noNonbook:false,
+  schoolName:'',
+  openDaysEmptyMode:'label',
+  showRatioCompare:true,
+  customRatioEnabled:false,
+  recommendedRatio: Object.assign({}, DEFAULT_RECOMMENDED_RATIO)
+};
+function normalizeSettings(raw){
+  const merged = Object.assign({}, DEFAULT_SETTINGS, raw || {});
+  const rec = {};
+  const srcRec = (raw && raw.recommendedRatio && typeof raw.recommendedRatio === 'object') ? raw.recommendedRatio : DEFAULT_RECOMMENDED_RATIO;
+  SUBJ10.forEach(name => {
+    const v = Number(srcRec[name]);
+    rec[name] = (isFinite(v) && v >= 0 && v <= 100) ? v : DEFAULT_RECOMMENDED_RATIO[name];
+  });
+  merged.recommendedRatio = rec;
+  merged.noNonbook = !!merged.noNonbook;
+  merged.showRatioCompare = merged.showRatioCompare !== false;
+  merged.customRatioEnabled = !!merged.customRatioEnabled;
+  merged.openDaysEmptyMode = (merged.openDaysEmptyMode === 'blank') ? 'blank' : 'label';
+  merged.schoolName = String(merged.schoolName || '');
+  return merged;
+}
+function effectiveRecommendedRatio(){
+  return SETTINGS.customRatioEnabled ? SETTINGS.recommendedRatio : DEFAULT_RECOMMENDED_RATIO;
+}
+function openDaysText(val){
+  if (val !== null && val !== undefined) return val;
+  return SETTINGS.openDaysEmptyMode === 'blank' ? '' : '미입력';
+}
+function schoolNamePrefix(){
+  const clean = String(SETTINGS.schoolName || '').trim().replace(/[\\/:*?"<>|]/g, '');
+  return clean ? clean + '_' : '';
+}
+let SETTINGS = normalizeSettings();
 
 function effRatio(ym){
   if (SETTINGS.ratioMode === 'none') return 0;
@@ -1031,8 +1199,10 @@ function renderMissingBanner(r){
 
 // 참고용 화면 전용 비교표: 통계대장 서식(printArea)과 무관하게 별도 패널에 그림.
 function renderRatioCompare(r){
+  const panel = document.getElementById('ratioComparePanel');
+  if (panel) panel.hidden = !SETTINGS.showRatioCompare;
   const box = document.getElementById('ratioCompareBox');
-  if (!box) return;
+  if (!box || !SETTINGS.showRatioCompare) return;
   if (r.missing.단행본없음 && r.missing.비도서없음){
     box.innerHTML = '<p class="note" style="margin:0;">소장자료(관리통계) 값이 아직 없어 비교할 수 없습니다.</p>';
     return;
@@ -1043,6 +1213,11 @@ function renderRatioCompare(r){
     box.innerHTML = '<p class="note" style="margin:0;">소장 수량이 0이라 비교할 수 없습니다.</p>';
     return;
   }
+  const recMap = effectiveRecommendedRatio();
+  const recSum = Math.round(SUBJ10.reduce((s,k)=> s + (Number(recMap[k])||0), 0) * 10) / 10;
+  const ratioBasisBadge = SETTINGS.customRatioEnabled
+    ? `<span class="badge info">학교 자체 설정 비율${Math.abs(recSum-100)>0.05 ? ` (합계 ${recSum}%)` : ''}</span>`
+    : '<span class="badge muted">초등학교 권장 기준 (기본값)</span>';
   const scopeBadge = (r.missing.비도서없음 && !r.missing.단행본없음)
     ? ' <span class="badge warn">단행본 기준 (비도서 미입력)</span>'
     : (SETTINGS.noNonbook && Object.keys(NONBOOK).length === 0)
@@ -1051,14 +1226,14 @@ function renderRatioCompare(r){
   const rows = SUBJ11.map((name,i)=>{
     const count = total[i];
     const actual = count / grand * 100;
-    const rec = RECOMMENDED_RATIO[name];
+    const rec = recMap[name];
     const diff = (rec===undefined) ? null : actual-rec;
     // 다른 분류는 그대로 두고 이 분류만 구입해 목표 비율(p)에 맞추는 데 필요한 권수:
     // (count+x)/(grand+x) = p  →  x = (p*grand - count) / (1-p)
     let need = null;
     if (rec!==undefined && diff<0){
       const p = rec/100;
-      need = Math.ceil((p*grand - count) / (1-p));
+      if (p > 0 && p < 1) need = Math.ceil((p*grand - count) / (1-p));
     }
     return { name, count, actual, rec, diff, need };
   });
@@ -1071,10 +1246,11 @@ function renderRatioCompare(r){
   const needCell = n => (n===null || n<=0)
     ? '<td style="text-align:right;color:var(--sub);">-</td>'
     : `<td style="text-align:right;font-weight:700;">${n.toLocaleString('ko-KR')}권</td>`;
+  const fmtRec = v => (v===undefined ? '-' : (Number.isInteger(v) ? v+'%' : v.toFixed(1)+'%'));
   const body = rows.map(row => `<tr>
       <th style="text-align:left;">${row.name}</th>
       <td style="text-align:right;font-variant-numeric:tabular-nums;">${row.count.toLocaleString('ko-KR')}권</td>
-      <td style="text-align:right;">${row.rec===undefined ? '-' : row.rec+'%'}</td>
+      <td style="text-align:right;">${fmtRec(row.rec)}</td>
       <td style="text-align:right;">${row.actual.toFixed(1)}%</td>
       ${diffCell(row.diff)}
       ${needCell(row.need)}
@@ -1082,13 +1258,13 @@ function renderRatioCompare(r){
   const sumRowHtml = `<tr style="background:#f8f9fb;font-weight:700;">
       <th style="text-align:left;">합계</th>
       <td style="text-align:right;font-variant-numeric:tabular-nums;">${grand.toLocaleString('ko-KR')}권</td>
-      <td style="text-align:right;">100%</td>
+      <td style="text-align:right;">${fmtRec(recSum)}</td>
       <td style="text-align:right;">100.0%</td>
       <td style="text-align:right;color:var(--sub);">-</td>
       <td style="text-align:right;color:var(--sub);">-</td>
     </tr>`;
   box.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px;">
-      <span>총 보유 장서: <b>${grand.toLocaleString('ko-KR')}권</b></span>${scopeBadge}
+      <span>총 보유 장서: <b>${grand.toLocaleString('ko-KR')}권</b></span>${ratioBasisBadge}${scopeBadge}
     </div>
     <div class="table-scroll"><table class="status-table" style="width:100%;">
       <thead><tr><th style="text-align:left;">분류</th><th style="text-align:right;">보유 권수</th><th style="text-align:right;">권장 비율</th><th style="text-align:right;">현재 비율</th><th style="text-align:right;">차이</th><th style="text-align:right;">구입 필요 권수</th></tr></thead>
@@ -1204,6 +1380,8 @@ function syncDemoBanner(){
   const el = document.getElementById('demoBanner');
   if (el) el.hidden = !hasSampleData();
 }
+let preDemoSettings = null;
+
 function clearSampleDataOnly(silent){
   const stores = { mono: MONO, nonbook: NONBOOK, loanUser: LOAN_USER, loanSubj: LOAN_SUBJ, etc: ETC };
   let removedAny = false;
@@ -1219,8 +1397,12 @@ function clearSampleDataOnly(silent){
     });
     if (Object.keys(s).length === 0) delete SOURCE[ym];
   });
-  if (allDataMonths().length === 0){
-    SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
+  if (preDemoSettings){
+    SETTINGS = normalizeSettings(preDemoSettings);
+    preDemoSettings = null;
+    syncSettingsUI();
+  } else if (allDataMonths().length === 0){
+    SETTINGS = normalizeSettings();
     syncSettingsUI();
   }
   if (removedAny && !silent){
@@ -1239,7 +1421,10 @@ function preflightExport(actionLabel){
   const r = calc(ym);
   const warns = [];
   if (hasSampleData()) warns.push('예시(가상) 데이터가 포함되어 있습니다.');
-  if (r.개관일수 === null) warns.push(`${ym} 월간 개관일수가 비어 있어 서식에 "미입력"으로 표시됩니다.`);
+  if (r.개관일수 === null){
+    const how = SETTINGS.openDaysEmptyMode === 'blank' ? '공란으로' : '"미입력"으로';
+    warns.push(`${ym} 월간 개관일수가 비어 있어 서식에 ${how} 표시됩니다.`);
+  }
   if (warns.length){
     const objSuffix = /인쇄$/.test(actionLabel) ? '를' : '을';
     return confirm(`출력 전 확인:\n- ${warns.join('\n- ')}\n\n그래도 ${actionLabel}${objSuffix} 진행할까요?`);
@@ -1320,6 +1505,7 @@ function clearUploadUI(){
 }
 
 function loadDemoData(){
+  if (!hasSampleData()) preDemoSettings = JSON.parse(JSON.stringify(SETTINGS));
   clearObj(MONO); Object.assign(MONO, JSON.parse(JSON.stringify(DEMO_MONO)));
   clearObj(NONBOOK); Object.assign(NONBOOK, JSON.parse(JSON.stringify(DEMO_NONBOOK)));
   clearObj(LOAN_USER); Object.assign(LOAN_USER, JSON.parse(JSON.stringify(DEMO_LOAN_USER)));
@@ -1328,7 +1514,7 @@ function loadDemoData(){
   clearObj(SOURCE);
   Object.keys(DEMO_MONO).forEach(k=> SOURCE[k] = {mono:'sample', nonbook:'sample', loanUser:'sample', loanSubj:'sample', etc:'sample'});
   // 예시 데이터는 달마다 배율이 들어 있으므로(1.5 / 1.2) 월별 직접입력 모드로 맞춰 보여줌
-  SETTINGS = { ratioMode:'monthly', ratioFixed:1.5, subjRatioMode:'monthly', subjRatioFixed:1.2 };
+  SETTINGS = Object.assign({}, SETTINGS, { ratioMode:'monthly', ratioFixed:1.5, subjRatioMode:'monthly', subjRatioFixed:1.2, noNonbook:false });
   syncSettingsUI();
   clearUploadUI();
   rebuildBaseMonthOptions();
@@ -1341,7 +1527,8 @@ function loadDemoData(){
 function resetAllData(){
   if (!confirm('업로드·입력한 모든 데이터와 환경설정을 지우고 처음(빈) 상태로 되돌립니다. 브라우저에 자동 저장된 내용도 함께 지워집니다. 계속할까요?')) return;
   clearObj(MONO); clearObj(NONBOOK); clearObj(LOAN_USER); clearObj(LOAN_SUBJ); clearObj(ETC); clearObj(SOURCE);
-  SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
+  preDemoSettings = null;
+  SETTINGS = normalizeSettings();
   syncSettingsUI();
   try{ localStorage.removeItem(STORE_KEY); }catch(e){}
   clearUploadUI();
@@ -1358,7 +1545,7 @@ function render(opts){
   document.getElementById('periodLabel').textContent = `${y}. ${m}. 1. ~ ${lastDay}.`;
   document.getElementById('asOfLabel').textContent = `${y}. ${m}. ${lastDay}.`;
   const r = calc(ym);
-  document.getElementById('openDaysValue').textContent = (r.개관일수===null ? '미입력' : r.개관일수);
+  document.getElementById('openDaysValue').textContent = openDaysText(r.개관일수);
   renderCollectionTable(r);
   renderUsersTable(r);
   renderSubjectTable(r);
@@ -1370,6 +1557,10 @@ function render(opts){
   updateDynamicGuides();
   syncUploadBadges();
   syncDemoBanner();
+  renderRatioPreviews(ym, r);
+  syncBackupMeta();
+  syncStep1Summary();
+  syncMonthNavButtons();
 
   const rTxt = (SETTINGS.ratioMode==='none') ? '미적용' : `${r.현재배율} (${MODE_LABEL[SETTINGS.ratioMode]})`;
   const sTxt = (SETTINGS.subjRatioMode==='none') ? '미적용' : `${r.현재자료배율} (${MODE_LABEL[SETTINGS.subjRatioMode]})`;
@@ -1381,8 +1572,58 @@ function render(opts){
   autoSave();
 }
 
-/* ===================== 탭 전환 · 바로가기 ===================== */
+/* ===================== 탭 전환 · 바로가기 · 1단계 접기 ===================== */
+let step1Collapsed = false;
+function setStep1Collapsed(collapsed){
+  step1Collapsed = !!collapsed;
+  const body = document.getElementById('step1Body');
+  const bar = document.getElementById('step1SummaryBar');
+  const btn = document.getElementById('toggleStep1Btn');
+  if (body) body.hidden = step1Collapsed;
+  if (bar) bar.hidden = !step1Collapsed;
+  if (btn) btn.textContent = step1Collapsed ? '펼치기 ▼' : '접기 ▲';
+  syncStep1Summary();
+}
+function syncStep1Summary(){
+  const txt = document.getElementById('step1SummaryText');
+  if (!txt) return;
+  const sy = Number(document.getElementById('schoolYear').value) || todaySchoolYear();
+  const upCnt = (document.getElementById('uploadTabCount') || {}).textContent || '0/4';
+  const etcCnt = Object.keys(ETC).filter(k => schoolYearOfMonth(k) === sy).length;
+  txt.innerHTML = `<b>${sy}학년도</b> · DLS 파일 업로드 <b>${upCnt}</b> · 월별 수기입력 <b>${etcCnt}개월</b>`;
+}
+const toggleStep1Btn = document.getElementById('toggleStep1Btn');
+if (toggleStep1Btn) toggleStep1Btn.addEventListener('click', ()=> setStep1Collapsed(!step1Collapsed));
+const expandStep1Link = document.getElementById('expandStep1Link');
+if (expandStep1Link) expandStep1Link.addEventListener('click', ()=> setStep1Collapsed(false));
+
+function syncMonthNavButtons(){
+  const syncPair = (selId, prevId, nextId) => {
+    const sel = document.getElementById(selId);
+    const p = document.getElementById(prevId), n = document.getElementById(nextId);
+    if (!sel || !p || !n) return;
+    p.disabled = (sel.selectedIndex <= 0);
+    n.disabled = (sel.selectedIndex < 0 || sel.selectedIndex >= sel.options.length - 1);
+  };
+  syncPair('baseMonth', 'baseMonthPrev', 'baseMonthNext');
+  syncPair('manualMonth', 'manualMonthPrev', 'manualMonthNext');
+}
+function stepSelectMonth(selId, delta){
+  const sel = document.getElementById(selId);
+  if (!sel) return;
+  const idx = sel.selectedIndex + delta;
+  if (idx < 0 || idx >= sel.options.length) return;
+  sel.selectedIndex = idx;
+  sel.dispatchEvent(new Event('change'));
+}
+['baseMonth','manualMonth'].forEach(id=>{
+  const p = document.getElementById(id+'Prev'), n = document.getElementById(id+'Next');
+  if (p) p.addEventListener('click', ()=> stepSelectMonth(id, -1));
+  if (n) n.addEventListener('click', ()=> stepSelectMonth(id, 1));
+});
+
 function activateTab(tabName){
+  if (step1Collapsed) setStep1Collapsed(false);
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
   document.querySelectorAll('.tab-panel').forEach(p=>p.hidden = (p.id !== 'tab-'+tabName));
 }
@@ -1421,9 +1662,14 @@ if (gotoSettingsBtn){
     scrollToStep1();
   });
 }
-const manualSaveBtnTop = document.getElementById('manualSaveBtnTop');
-if (manualSaveBtnTop){
-  manualSaveBtnTop.addEventListener('click', ()=> commitManualForm({ fromAuto: false }));
+const gotoCustomRatioBtn = document.getElementById('gotoCustomRatioBtn');
+if (gotoCustomRatioBtn){
+  gotoCustomRatioBtn.addEventListener('click', ()=>{
+    activateTab('settings');
+    const box = document.getElementById('customRatioSettingsBox');
+    if (box) box.scrollIntoView({behavior:'smooth', block:'center'});
+    else scrollToStep1();
+  });
 }
 document.addEventListener('click', (e)=>{
   const emptyDemo = e.target.closest('[data-empty-demo]');
@@ -1432,6 +1678,20 @@ document.addEventListener('click', (e)=>{
   if (jUp){ jumpToUploadSlot(jUp.dataset.jumpUpload); return; }
   const jMan = e.target.closest('[data-jump-manual]');
   if (jMan){ jumpToManualMonth(jMan.dataset.jumpManual); return; }
+  const jManCur = e.target.closest('[data-jump-manual-cur]');
+  if (jManCur){
+    const bm = document.getElementById('baseMonth').value;
+    if (bm) jumpToManualMonth(bm);
+    else { activateTab('manual'); scrollToStep1(); }
+    const focusId = jManCur.dataset.jumpManualCur;
+    if (focusId){
+      setTimeout(()=>{
+        const target = document.getElementById(focusId);
+        if (target && !target.disabled) target.focus();
+      }, 150);
+    }
+    return;
+  }
   const jBase = e.target.closest('[data-jump-base]');
   if (jBase){
     const bm = document.getElementById('baseMonth');
@@ -1518,6 +1778,7 @@ function loadManualForm(force){
   if (delBtn) delBtn.hidden = !ETC[ym];
   manualPrevMonth = ym;
   syncBaseMonthHint();
+  syncMonthNavButtons();
   syncDirtyBanner();
 
   const rOn = (SETTINGS.ratioMode === 'monthly');
@@ -1956,38 +2217,247 @@ document.getElementById('clearSampleBtn').addEventListener('click', ()=>{
 
 
 /* ===================== 환경설정 UI ===================== */
+function renderRatioPreviews(ym, r){
+  const elU = document.getElementById('preview-ratio');
+  const elS = document.getElementById('preview-subjRatio');
+  if (elU){
+    if (SETTINGS.ratioMode === 'none'){
+      elU.innerHTML = '적용 미리보기: 관내(열람자) 칸은 <b>"-"</b>로 표시되고, 관외 실측치만 합계에 반영됩니다.';
+    } else if (r && r.이용자_월계_관외 && r.이용자_월계_관외.계 !== null){
+      const ext = r.이용자_월계_관외.계, inn = r.이용자_월계_관내.계;
+      elU.innerHTML = `적용 미리보기 (${ym}): 관외 ${ext.toLocaleString('ko-KR')}명 × ${r.현재배율} → <b>관내 ${inn.toLocaleString('ko-KR')}명</b> (합계 ${(ext+inn).toLocaleString('ko-KR')}명)`;
+    } else {
+      const sampleExt = 200, sampleIn = xlRound(sampleExt * effRatio(ym));
+      elU.innerHTML = `계산 예시: 관외 ${sampleExt.toLocaleString('ko-KR')}명 × ${effRatio(ym)} → <b>관내 ${sampleIn.toLocaleString('ko-KR')}명</b> (합계 ${(sampleExt+sampleIn).toLocaleString('ko-KR')}명)`;
+    }
+  }
+  if (elS){
+    if (SETTINGS.subjRatioMode === 'none'){
+      elS.innerHTML = '적용 미리보기: 관내 칸은 <b>"-"</b>로 표시되고, 관외대출 합계가 그대로 총합계가 됩니다.';
+    } else if (r && r.이용자료_월계 && r.이용자료_월계.N !== null){
+      const n = r.이용자료_월계.N, p = r.이용자료_월계.P, q = r.이용자료_월계.Q;
+      elS.innerHTML = `적용 미리보기 (${ym}): 관외 ${n.toLocaleString('ko-KR')}권 × ${r.현재자료배율} → <b>관내 ${p.toLocaleString('ko-KR')}권</b> (합계 ${q.toLocaleString('ko-KR')}권)`;
+    } else {
+      const sampleN = 500, sampleP = xlRound(sampleN * effSubjRatio(ym));
+      elS.innerHTML = `계산 예시: 관외 ${sampleN.toLocaleString('ko-KR')}권 × ${effSubjRatio(ym)} → <b>관내 ${sampleP.toLocaleString('ko-KR')}권</b> (합계 ${(sampleN+sampleP).toLocaleString('ko-KR')}권)`;
+    }
+  }
+}
+
 function syncSettingsUI(){
   document.querySelectorAll('input[name="ratioMode"]').forEach(el=>{ el.checked = (el.value===SETTINGS.ratioMode); });
   document.querySelectorAll('input[name="subjRatioMode"]').forEach(el=>{ el.checked = (el.value===SETTINGS.subjRatioMode); });
   document.getElementById('set-ratioFixed').value = SETTINGS.ratioFixed;
   document.getElementById('set-subjRatioFixed').value = SETTINGS.subjRatioFixed;
-  document.getElementById('set-ratioFixed').disabled = (SETTINGS.ratioMode === 'none');
-  document.getElementById('set-subjRatioFixed').disabled = (SETTINGS.subjRatioMode === 'none');
+  const rNone = (SETTINGS.ratioMode === 'none'), sNone = (SETTINGS.subjRatioMode === 'none');
+  document.getElementById('set-ratioFixed').disabled = rNone;
+  document.getElementById('set-subjRatioFixed').disabled = sNone;
+
+  const lblR = document.getElementById('lbl-ratioFixed');
+  const noteR = document.getElementById('note-ratioMode');
+  const ctaR = document.getElementById('cta-ratioMonthly');
+  if (lblR) lblR.textContent = SETTINGS.ratioMode === 'monthly' ? '미입력 월 기본값' : '적용 배율';
+  if (noteR) noteR.innerHTML = SETTINGS.ratioMode === 'none'
+    ? '관내(열람자) 추정을 사용하지 않습니다. 관내 칸은 모두 "-"로 표시됩니다.'
+    : (SETTINGS.ratioMode === 'monthly'
+      ? '달마다 다른 배율을 적용합니다. 월별 값이 비어 있으면 위 기본값이 대신 쓰입니다.'
+      : '관외 대출 <b>인원수</b> × 배율로 관내 인원 추정. 모든 달에 동일한 배율이 적용됩니다.');
+  if (ctaR) ctaR.hidden = (SETTINGS.ratioMode !== 'monthly');
+
+  const lblS = document.getElementById('lbl-subjRatioFixed');
+  const noteS = document.getElementById('note-subjRatioMode');
+  const ctaS = document.getElementById('cta-subjRatioMonthly');
+  if (lblS) lblS.textContent = SETTINGS.subjRatioMode === 'monthly' ? '미입력 월 기본값' : '적용 배율';
+  if (noteS) noteS.innerHTML = SETTINGS.subjRatioMode === 'none'
+    ? '이용자료 관내 추정을 사용하지 않습니다. 관내 칸은 "-"로 표시됩니다.'
+    : (SETTINGS.subjRatioMode === 'monthly'
+      ? '달마다 다른 배율을 적용합니다. 누계는 매달 반올림한 값을 합산합니다.'
+      : '관외 대출 <b>건수 합계</b> × 배율로 관내 건수 추정. 모든 달에 동일한 배율이 적용됩니다.');
+  if (ctaS) ctaS.hidden = (SETTINGS.subjRatioMode !== 'monthly');
+
+  document.querySelectorAll('.preset-row[data-preset-for]').forEach(row=>{
+    const key = row.dataset.presetFor;
+    const isOff = (key === 'ratioFixed') ? rNone : sNone;
+    const curVal = Number(SETTINGS[key]);
+    row.querySelectorAll('.preset-chip').forEach(btn=>{
+      btn.disabled = isOff;
+      btn.classList.toggle('active', !isOff && Math.abs(Number(btn.dataset.val) - curVal) < 1e-6);
+    });
+  });
+
   const nbChk = document.getElementById('opt-noNonbook');
   if (nbChk) nbChk.checked = !!SETTINGS.noNonbook;
+  const nbSet = document.getElementById('set-noNonbook');
+  if (nbSet) nbSet.checked = !!SETTINGS.noNonbook;
+
+  const schoolIn = document.getElementById('set-schoolName');
+  if (schoolIn && document.activeElement !== schoolIn) schoolIn.value = SETTINGS.schoolName || '';
+  document.querySelectorAll('input[name="openDaysEmptyMode"]').forEach(el=>{
+    el.checked = (el.value === SETTINGS.openDaysEmptyMode);
+  });
+  const showRc = document.getElementById('set-showRatioCompare');
+  if (showRc) showRc.checked = !!SETTINGS.showRatioCompare;
+
+  const customChk = document.getElementById('set-customRatioEnabled');
+  if (customChk) customChk.checked = !!SETTINGS.customRatioEnabled;
+  syncCustomRatioUI();
 }
+
+function buildCustomRatioGrid(){
+  const grid = document.getElementById('customRatioGrid');
+  if (!grid || grid.dataset.built) return;
+  grid.dataset.built = '1';
+  grid.innerHTML = SUBJ10.map(name => `<div class="ratio-edit-item">
+      <label for="rec-${name}">${name}</label>
+      <div class="ratio-in-wrap">
+        <input type="number" id="rec-${name}" data-rec-subj="${name}" step="0.5" min="0" max="100">
+        <span>%</span>
+      </div>
+    </div>`).join('');
+  grid.querySelectorAll('input[data-rec-subj]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const subj = inp.dataset.recSubj;
+      const v = Number(inp.value);
+      SETTINGS.recommendedRatio[subj] = (inp.value==='' || !isFinite(v) || v < 0) ? 0 : Math.min(100, v);
+      syncCustomRatioUI(true);
+      render();
+      flashSettingsSaved();
+    });
+  });
+}
+
+function syncCustomRatioUI(skipInputOverwrite){
+  buildCustomRatioGrid();
+  const sumEl = document.getElementById('customRatioSummary');
+  const edEl = document.getElementById('customRatioEditor');
+  const sumBadge = document.getElementById('customRatioSumBadge');
+  const isCustom = !!SETTINGS.customRatioEnabled;
+  if (edEl) edEl.hidden = !isCustom;
+  if (sumEl){
+    if (!isCustom){
+      const parts = SUBJ10.map(k => `${k} ${DEFAULT_RECOMMENDED_RATIO[k]}%`).join(' · ');
+      sumEl.textContent = `현재 초등학교 권장 비율(기본값) 사용 중 — ${parts} (합계 100%)`;
+    } else {
+      sumEl.textContent = '학교 특성에 맞게 10개 분류의 목표 비율을 자유롭게 수정할 수 있습니다. (기타 제외)';
+    }
+  }
+  if (!skipInputOverwrite){
+    SUBJ10.forEach(name => {
+      const inp = document.getElementById('rec-' + name);
+      if (inp) inp.value = SETTINGS.recommendedRatio[name];
+    });
+  }
+  if (sumBadge){
+    const total = Math.round(SUBJ10.reduce((s,k)=> s + (Number(SETTINGS.recommendedRatio[k])||0), 0) * 10) / 10;
+    const ok = Math.abs(total - 100) < 0.05;
+    sumBadge.innerHTML = ok
+      ? `<span class="badge ok">합계: ${total}%</span>`
+      : `<span class="badge warn">합계: ${total}% (100%로 맞추는 것을 권장합니다)</span>`;
+  }
+}
+let settingsSavedTimer = null;
+function flashSettingsSaved(){
+  const el = document.getElementById('settingsSavedFlag');
+  if (!el) return;
+  el.hidden = false;
+  if (settingsSavedTimer) clearTimeout(settingsSavedTimer);
+  settingsSavedTimer = setTimeout(()=>{ el.hidden = true; }, 2200);
+}
+
 function wireSettings(){
   document.querySelectorAll('input[name="ratioMode"]').forEach(el=>{
-    el.addEventListener('change', ()=>{ SETTINGS.ratioMode = el.value; syncSettingsUI(); render(); });
+    el.addEventListener('change', ()=>{ SETTINGS.ratioMode = el.value; syncSettingsUI(); render(); flashSettingsSaved(); });
   });
   document.querySelectorAll('input[name="subjRatioMode"]').forEach(el=>{
-    el.addEventListener('change', ()=>{ SETTINGS.subjRatioMode = el.value; syncSettingsUI(); render(); });
+    el.addEventListener('change', ()=>{ SETTINGS.subjRatioMode = el.value; syncSettingsUI(); render(); flashSettingsSaved(); });
   });
   document.getElementById('set-ratioFixed').addEventListener('input', e=>{
-    const v = Number(e.target.value); SETTINGS.ratioFixed = (e.target.value===''||!isFinite(v)) ? 0 : v; render();
+    const v = Number(e.target.value); SETTINGS.ratioFixed = (e.target.value===''||!isFinite(v)) ? 0 : v; syncSettingsUI(); render(); flashSettingsSaved();
   });
   document.getElementById('set-subjRatioFixed').addEventListener('input', e=>{
-    const v = Number(e.target.value); SETTINGS.subjRatioFixed = (e.target.value===''||!isFinite(v)) ? 0 : v; render();
+    const v = Number(e.target.value); SETTINGS.subjRatioFixed = (e.target.value===''||!isFinite(v)) ? 0 : v; syncSettingsUI(); render(); flashSettingsSaved();
   });
+  document.querySelectorAll('.preset-row[data-preset-for]').forEach(row=>{
+    const key = row.dataset.presetFor;
+    row.querySelectorAll('.preset-chip').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        SETTINGS[key] = Number(btn.dataset.val);
+        syncSettingsUI();
+        render();
+        flashSettingsSaved();
+      });
+    });
+  });
+  const resetRatioBtn = document.getElementById('resetRatioDefaultsBtn');
+  if (resetRatioBtn){
+    resetRatioBtn.addEventListener('click', ()=>{
+      SETTINGS.ratioMode = DEFAULT_SETTINGS.ratioMode;
+      SETTINGS.ratioFixed = DEFAULT_SETTINGS.ratioFixed;
+      SETTINGS.subjRatioMode = DEFAULT_SETTINGS.subjRatioMode;
+      SETTINGS.subjRatioFixed = DEFAULT_SETTINGS.subjRatioFixed;
+      syncSettingsUI();
+      render();
+      flashSettingsSaved();
+    });
+  }
   const nbChk = document.getElementById('opt-noNonbook');
   if (nbChk){
-    nbChk.addEventListener('change', ()=>{ SETTINGS.noNonbook = nbChk.checked; render(); });
+    nbChk.addEventListener('change', ()=>{ SETTINGS.noNonbook = nbChk.checked; syncSettingsUI(); render(); });
+  }
+  const nbSet = document.getElementById('set-noNonbook');
+  if (nbSet){
+    nbSet.addEventListener('change', ()=>{ SETTINGS.noNonbook = nbSet.checked; syncSettingsUI(); render(); flashSettingsSaved(); });
+  }
+  const schoolIn = document.getElementById('set-schoolName');
+  if (schoolIn){
+    schoolIn.addEventListener('input', ()=>{ SETTINGS.schoolName = schoolIn.value; autoSave(); flashSettingsSaved(); });
+  }
+  document.querySelectorAll('input[name="openDaysEmptyMode"]').forEach(el=>{
+    el.addEventListener('change', ()=>{ SETTINGS.openDaysEmptyMode = el.value; syncSettingsUI(); render(); flashSettingsSaved(); });
+  });
+  const showRc = document.getElementById('set-showRatioCompare');
+  if (showRc){
+    showRc.addEventListener('change', ()=>{ SETTINGS.showRatioCompare = showRc.checked; syncSettingsUI(); render(); flashSettingsSaved(); });
+  }
+  const customChk = document.getElementById('set-customRatioEnabled');
+  if (customChk){
+    customChk.addEventListener('change', ()=>{ SETTINGS.customRatioEnabled = customChk.checked; syncSettingsUI(); render(); flashSettingsSaved(); });
+  }
+  const resetRecBtn = document.getElementById('resetRecRatioBtn');
+  if (resetRecBtn){
+    resetRecBtn.addEventListener('click', ()=>{
+      SETTINGS.recommendedRatio = Object.assign({}, DEFAULT_RECOMMENDED_RATIO);
+      syncCustomRatioUI(false);
+      render();
+      flashSettingsSaved();
+    });
   }
 }
 
 /* ===================== 저장 · 불러오기 =====================
    같은 내용을 (1) 브라우저 로컬 저장소에 자동 저장하고, (2) JSON 파일로 내려받아 백업·이동할 수 있음. */
 const STORE_KEY = 'schoolLibLedger.v1';
+const BACKUP_META_KEY = 'schoolLibLedger.lastBackupAt';
+
+function formatShortDateTime(iso){
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mi = String(d.getMinutes()).padStart(2,'0');
+  return `${mm}.${dd} ${hh}:${mi}`;
+}
+function syncBackupMeta(){
+  let iso = '';
+  try{ iso = localStorage.getItem(BACKUP_META_KEY) || ''; }catch(e){}
+  const txt = iso ? `최근 백업: ${formatShortDateTime(iso)}` : '백업 기록 없음';
+  ['backupMetaToolbar','backupMetaSettings'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  });
+}
 
 function snapshot(){
   return {
@@ -2009,7 +2479,7 @@ function applySnapshot(o){
   const put = (target, src) => { clearObj(target); if (src && typeof src === 'object') Object.assign(target, JSON.parse(JSON.stringify(src))); };
   put(MONO, o.MONO); put(NONBOOK, o.NONBOOK); put(LOAN_USER, o.LOAN_USER);
   put(LOAN_SUBJ, o.LOAN_SUBJ); put(ETC, o.ETC); put(SOURCE, o.SOURCE);
-  SETTINGS = Object.assign({}, DEFAULT_SETTINGS, o.settings || {});
+  SETTINGS = normalizeSettings(o.settings);
   syncSettingsUI();
   clearUploadUI();
   rebuildBaseMonthOptions();
@@ -2040,14 +2510,31 @@ function downloadBlob(blob, filename){
 }
 function saveJsonFile(){
   const sy = document.getElementById('schoolYear').value || '';
-  const blob = new Blob([JSON.stringify(snapshot(), null, 2)], {type:'application/json;charset=utf-8'});
-  downloadBlob(blob, `학교도서관통계_${sy}학년도_설정및입력값_v${APP_VERSION}.json`);
+  const snap = snapshot();
+  const blob = new Blob([JSON.stringify(snap, null, 2)], {type:'application/json;charset=utf-8'});
+  downloadBlob(blob, `${schoolNamePrefix()}학교도서관통계_${sy}학년도_설정및입력값_v${APP_VERSION}.json`);
+  try{ localStorage.setItem(BACKUP_META_KEY, snap.savedAt); }catch(e){}
+  syncBackupMeta();
 }
 function loadJsonFile(file){
   const fr = new FileReader();
   fr.onload = () => {
     try{
-      applySnapshot(JSON.parse(fr.result));
+      const parsed = JSON.parse(fr.result);
+      if (!parsed || typeof parsed !== 'object' || !parsed.version){
+        throw new Error('이 프로그램에서 저장한 JSON 파일이 아닙니다.');
+      }
+      if (allDataMonths().length > 0){
+        const incomingMonths = new Set([
+          ...Object.keys(parsed.MONO||{}), ...Object.keys(parsed.NONBOOK||{}),
+          ...Object.keys(parsed.LOAN_USER||{}), ...Object.keys(parsed.LOAN_SUBJ||{}), ...Object.keys(parsed.ETC||{})
+        ]);
+        const syTxt = parsed.schoolYear ? `${parsed.schoolYear}학년도` : '미지정';
+        const savedTxt = parsed.savedAt ? formatShortDateTime(parsed.savedAt) : '알 수 없음';
+        if (!confirm(`현재 브라우저에 저장된 데이터를 불러온 파일로 덮어쓸까요?\n\n- 파일명: ${file.name}\n- 학년도: ${syTxt} / 포함 월: ${incomingMonths.size}개월\n- 저장 시각: ${savedTxt}\n\n[확인] 덮어쓰기  [취소] 유지`)) return;
+      }
+      preDemoSettings = null;
+      applySnapshot(parsed);
       alert('불러왔습니다.');
     }catch(err){
       alert('불러오기 실패: ' + err.message);
@@ -2084,7 +2571,7 @@ function excelFileName(list, suffix){
   const range = (a===b) ? `${a}월`
     : (first.slice(0,4)===last.slice(0,4)) ? `${a}-${b}월`
     : `${first.replace('-','.')}-${last.replace('-','.')}`;   // 학년도가 해를 넘길 때(예: 2026.03-2027.01)
-  return `학교도서관 통계대장_${sy}학년도_${range}_v${APP_VERSION}${suffix||''}.xlsx`;
+  return `${schoolNamePrefix()}학교도서관 통계대장_${sy}학년도_${range}_v${APP_VERSION}${suffix||''}.xlsx`;
 }
 
 function xlData(ym){
@@ -2163,7 +2650,7 @@ function buildStyledSheet(wb, ym){
   put(4,2,`${y}. ${m}. 1. ~ ${lastDay}.`,{bold:true,align:'left'});
   merge(4,2,4,6);
   put(4,13,'월간 개관 일수 :',{bold:true,align:'right'}); merge(4,13,4,16);
-  put(4,17, r.개관일수===null?'미입력':r.개관일수, {bold:true});
+  put(4,17, openDaysText(r.개관일수), {bold:true});
   put(4,18,'일',{bold:true,align:'left'});
   put(6,1,'1. 장서현황',{bold:true,align:'left'}); merge(6,1,6,6);
   put(6,16,`${y}. ${m}. ${lastDay}.`,{bold:true,align:'right'}); merge(6,16,6,17);
@@ -2291,7 +2778,7 @@ function buildPlainSheet(ym){
   const set = (row,col,v)=>{ A[row-1][col-1] = (v===undefined?null:v); };
   set(1,1,'학 교 도 서 관  통 계 대 장');
   set(4,2,`${y}. ${m}. 1. ~ ${lastDay}.`); set(4,13,'월간 개관 일수 :');
-  set(4,17, r.개관일수===null?'미입력':r.개관일수); set(4,18,'일');
+  set(4,17, openDaysText(r.개관일수)); set(4,18,'일');
   set(6,1,'1. 장서현황'); set(6,16,`${y}. ${m}. ${lastDay}.`); set(6,18,'기준');
   set(7,1,'구  분'); SUBJ11.forEach((t,i)=>set(7,4+i,t)); set(7,15,'계'); set(7,16,'비 고');
   const rowArr = (row,label,sub,arr)=>{ set(row,1,label); set(row,2,sub);
